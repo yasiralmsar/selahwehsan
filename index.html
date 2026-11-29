@@ -522,45 +522,6 @@ section { margin-top: var(--sp-7); scroll-margin-top: var(--sp-5); }
 .admin-action-select { width: 100%; padding: 13px 14px; border-radius: 10px; border: 1px solid var(--border-strong);
   font-family: inherit; font-size: 15.5px; font-weight: 700; background: var(--surface-2); color: var(--text-1); margin-bottom: 20px; }
 
-/* ===== تعديل ترتيب الحوالات بلا اسم ===== */
-.sa-box { margin-top: 14px; }
-.sa-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.sa-stat { background: var(--surface-2); border-radius: 14px; padding: 10px 8px; text-align: center; }
-.sa-stat b { display: block; font-size: 22px; font-weight: 600; color: var(--text-1); }
-.sa-stat span { font-size: 11.5px; color: var(--text-2); }
-.sa-note { font-size: 12.5px; color: var(--text-2); margin-top: 10px; line-height: 1.7; }
-.sa-bars { display: flex; align-items: flex-end; gap: 4px; height: 96px; margin-top: 14px; direction: ltr; }
-.sa-bar { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 0; }
-.sa-bar i { display: block; width: 100%; max-width: 22px; border-radius: 6px 6px 3px 3px; background: linear-gradient(180deg, #8B6CFF, #4F5BE8); min-height: 3px; }
-.sa-bar em { font-style: normal; font-size: 10.5px; color: var(--text-2); margin-top: 3px; }
-.sa-bar b { font-size: 10.5px; font-weight: 600; color: var(--text-1); margin-bottom: 2px; }
-.sa-types { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.sa-types span { background: var(--surface-2); border-radius: 999px; padding: 4px 10px; font-size: 12px; color: var(--text-1); }
-.sa-dev { border: 1px solid var(--border-strong); border-radius: 14px; padding: 10px; margin-top: 8px; }
-.sa-dev .h { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; }
-.sa-dev .m { font-size: 12px; color: var(--text-2); margin-top: 4px; line-height: 1.7; }
-.sa-same { color: var(--pending); font-weight: 600; }
-.sa-dev .on { color: var(--ok); font-weight: 600; font-size: 11.5px; }
-.sa-dev .nm { display: flex; gap: 6px; margin-top: 8px; }
-.sa-dev .nm input { flex: 1; min-width: 0; }
-.nl-box { margin-top: 14px; }
-.nl-card { border: 1px solid var(--border); border-radius: var(--r-md); padding: 14px; margin-bottom: 14px; background: var(--surface-2); }
-.nl-card h4 { font-size: 14px; font-weight: 800; color: var(--text-1); margin: 0 0 8px; }
-.nl-next { font-size: 14px; color: var(--text-1); line-height: 1.8; }
-.nl-row { display: flex; align-items: center; gap: 6px; padding: 6px 0; border-top: 1px solid var(--border); }
-.nl-row:first-of-type { border-top: 0; }
-.nl-row.cur { background: var(--gold-dim); border-radius: 10px; padding-inline: 6px; }
-.nl-n { width: 24px; text-align: center; font-weight: 800; color: var(--text-2); font-size: 13px; flex: 0 0 auto; }
-.nl-sel { flex: 1; min-width: 0; padding: 9px 10px !important; font-size: 14px; }
-.nl-btn { width: 36px; height: 36px; flex: 0 0 auto; border-radius: 10px; border: 1px solid var(--border-strong); background: transparent; color: var(--text-1); font-size: 15px; cursor: pointer; font-family: inherit; }
-.nl-btn:disabled { opacity: .35; cursor: not-allowed; }
-.nl-btn.del { color: var(--late); }
-.nl-tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; flex: 0 0 auto; }
-.nl-tag.done { background: var(--ok-dim); color: var(--ok); }
-.nl-tag.now { background: var(--pending-dim); color: var(--pending); }
-.nl-inline { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
-.nl-inline .admin-action-select { flex: 1; min-width: 140px; }
-.nl-dirty { color: var(--pending); font-weight: 700; font-size: 13px; margin-top: 8px; }
 .admin-section { display: none; }
 .admin-section.active { display: block; }
 .admin-note.danger-note { color: var(--late); }
@@ -1114,6 +1075,15 @@ async function loadData(opts) {
 function fmt(num) { return Number(num).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 // دفعة ناقصة: متأخر بدورة واحدة فقط وسدّد جزءًا منها (مثل 100 من 150).
 function isPartial(m) { return !!m && m.status === 'late' && Number(m.partialPaid) > 0 && Number(m.remaining) > 0 && Number(m.behind) === 1; }
+// سداد جزئي أثناء المهلة: «بانتظار السداد» وحوّل جزءًا من اشتراك الشهر الجاري.
+function isAwaitingPartial(m) { const d = m && m.detail; return !!d && m.status === 'awaiting' && Number(d.p) > 0 && Number(d.n) > Number(d.p); }
+// المتبقي من الاشتراك لصاحب السداد الجزئي (متأخر أو أثناء المهلة)، وإلا 0.
+function partialRemaining(m) {
+  if (isPartial(m)) return Number(m.remaining) || 0;
+  if (isAwaitingPartial(m)) return Math.round((Number(m.detail.n) - Number(m.detail.p)) * 100) / 100;
+  return 0;
+}
+const PARTIAL_LABEL = 'سداد جزئي';
 function memberKey(m) { return m.status; }
 function memberStatusLabel(m) { return statusLabel(m.status); }
 function statusLabel(status) { return status === 'ok' ? 'منتظم' : (status === 'pending' ? 'معلق' : (status === 'new' ? 'عضو جديد' : (status === 'awaiting' ? 'بانتظار السداد' : 'متأخر'))); }
@@ -1140,14 +1110,14 @@ function statusClass(st) { return st === 'ok' ? 'ok' : (st === 'pending' ? 'pend
 function lateDetail(m) {
   const rem = Number(m.remaining) || 0;
   if (rem <= 0) { const c = Number(m.cyclesLate || m.lateCycles || 0); return c > 0 ? monthsLate(c) : ''; }
-  if (isPartial(m)) return 'المتبقي ' + fmtShort(rem) + ' ﷼';
+  if (isPartial(m)) return PARTIAL_LABEL + ' · المتبقي ' + fmtShort(rem) + ' ﷼';
   const b = Number(m.behind) || 0;
   return 'المتبقي ' + fmtShort(rem) + ' ﷼' + (b > 0 ? ' · ' + monthsLate(b) : '');
 }
 // سطر تفصيلي ثانوي للمتأخر في التقرير: دفعة جزئية أو عدد الأشهر.
 function lateSub(m) {
   const b = Number(m.behind) || 0, c = Number(m.cyclesLate || m.lateCycles || 0);
-  if (isPartial(m)) return '';
+  if (isPartial(m)) return PARTIAL_LABEL;
   const n = b || c;
   return n > 0 ? monthsLate(n) : '';
 }
@@ -1228,6 +1198,10 @@ function buildReport(d) {
     detail: Number(m.remaining) > 0 ? lateDetail(m) : ''
   })).sort((a, b) => b.remaining - a.remaining);
   const lateKnown = late.length > 0 && late.every(m => m.remaining > 0);
+  // سداد جزئي هذا الشهر (أثناء المهلة): حوّل جزءًا من اشتراك الشهر الجاري ولم يكمله بعد.
+  const partials = (d.members || []).filter(isAwaitingPartial).map(m => ({
+    name: m.name, remaining: partialRemaining(m)
+  })).sort((a, b) => b.remaining - a.remaining);
   // مقارنة بالشهر السابق: سهم الفرق فقط إن اكتمل الشهر الحالي، وإلا مقارنة محايدة
   // (حتى لا يبدو منتصف الشهر «نقصًا» أمام شهر سابق كامل).
   const list = Array.isArray(d.monthlyContributions) ? d.monthlyContributions : [];
@@ -1250,6 +1224,7 @@ function buildReport(d) {
     comp: { covered: Number(cur.covered) || 0, required: Number(cur.required) || 0, pct: clampPct(cur.pct), complete: !!cur.complete },
     cmp: cmp,
     late: late,
+    partials: partials,
     lateTotal: lateKnown ? late.reduce((a, m) => a + m.remaining, 0) : null,
     today: arDate(now.getFullYear() + '/' + (now.getMonth() + 1) + '/' + now.getDate())
   };
@@ -1270,7 +1245,11 @@ function reportText(r) {
   if (r.late.length === 0) L.push('المتأخرون: لا يوجد متأخرون');
   else {
     L.push('المتأخرون (' + r.late.length + ')' + (r.lateTotal !== null ? ' — إجمالي المتبقي ' + fmt(r.lateTotal) + ' ريال' : '') + ':');
-    r.late.forEach(m => L.push('  • ' + m.name + (m.remaining > 0 ? ': ' + fmtShort(m.remaining) + ' ريال' + (m.sub ? ' (' + m.sub + ')' : '') : (m.months > 0 ? ' — ' + monthsLate(m.months) : ''))));
+    r.late.forEach(m => L.push('  • ' + m.name + (m.partial ? ': ' + PARTIAL_LABEL + ' — المتبقي ' + fmtShort(m.remaining) + ' ريال' : (m.remaining > 0 ? ': ' + fmtShort(m.remaining) + ' ريال' + (m.sub ? ' (' + m.sub + ')' : '') : (m.months > 0 ? ' — ' + monthsLate(m.months) : '')))));
+  }
+  if (r.partials && r.partials.length) {
+    L.push('سداد جزئي هذا الشهر (' + r.partials.length + '):');
+    r.partials.forEach(m => L.push('  • ' + m.name + ': ' + PARTIAL_LABEL + ' — المتبقي ' + fmtShort(m.remaining) + ' ريال'));
   }
   L.push('────────────');
   L.push('أُعدّ بتاريخ ' + r.today);
@@ -1293,12 +1272,17 @@ function reportBodyHtml(r) {
   const late = r.late.length === 0
     ? '<div class="sf-t" style="margin-top:8px;color:var(--ok)">لا يوجد متأخرون</div>'
     : (r.lateTotal !== null ? `<div class="sf-row2" style="margin-top:10px"><div class="sf-mu">إجمالي المتبقي</div><div class="sf-amt" style="color:var(--late)">${fmt(r.lateTotal)} ريال</div></div>` : '')
-      + r.late.map(m => `<div class="sf-row2" style="margin-top:12px;align-items:flex-start"><div><div class="sf-rn">${escapeHtml(m.name)}</div>${m.sub ? `<div class="sf-mu" style="font-size:11.5px;margin-top:2px">${escapeHtml(m.sub)}</div>` : ''}</div><span class="sf-pill late">${m.remaining > 0 ? fmtShort(m.remaining) + ' ﷼' : (m.months > 0 ? monthsLate(m.months) : 'متأخر')}</span></div>`).join('');
+      + r.late.map(m => `<div class="sf-row2" style="margin-top:12px;align-items:flex-start"><div><div class="sf-rn">${escapeHtml(m.name)}</div>${m.sub ? `<div class="sf-mu" style="font-size:11.5px;margin-top:2px">${escapeHtml(m.sub)}</div>` : ''}</div><span class="sf-pill late">${m.remaining > 0 ? (m.partial ? 'المتبقي ' : '') + fmtShort(m.remaining) + ' ﷼' : (m.months > 0 ? monthsLate(m.months) : 'متأخر')}</span></div>`).join('');
+  const partialCard = (r.partials && r.partials.length)
+    ? `<div class="sf-card" style="margin-top:14px"><div class="sf-mu">سداد جزئي هذا الشهر (${r.partials.length})</div>`
+      + r.partials.map(m => `<div class="sf-row2" style="margin-top:12px;align-items:flex-start"><div><div class="sf-rn">${escapeHtml(m.name)}</div><div class="sf-mu" style="font-size:11.5px;margin-top:2px">${PARTIAL_LABEL}</div></div><span class="sf-pill partial">المتبقي ${fmtShort(m.remaining)} ﷼</span></div>`).join('') + `</div>`
+    : '';
   return `<div class="sf-rep-hero"><b>شهر ${escapeHtml(r.label)} ${r.year}</b><span>${escapeHtml(r.range)}</span></div>
     ${summary}
     ${ring}
     <div class="sf-card" style="margin-top:14px"><div class="sf-mu">المصروفات</div>${exp}</div>
     <div class="sf-card" style="margin-top:14px"><div class="sf-mu">الأعضاء المتأخرون${r.late.length ? ' (' + r.late.length + ')' : ''}</div>${late}</div>
+    ${partialCard}
     <div class="sf-sync" style="margin-top:18px">أُعدّ بتاريخ ${escapeHtml(r.today)}</div>`;
 }
 
@@ -1398,13 +1382,26 @@ function paintReport(r, createCanvas) {
         F(35, 500); ctx.fillStyle = INK; ctx.fillText(m.name, iR, ny);
         if (m.sub) { F(26, 400); ctx.fillStyle = MUTE; ctx.fillText(m.sub, iR, ny + 40); }
         ctx.textAlign = 'left'; ctx.fillStyle = RED;
-        if (m.remaining > 0) { F(38, 600); ctx.fillText(fmtShort(m.remaining) + ' ﷼', iL, ny + 6); }
+        if (m.remaining > 0) { F(38, 600); ctx.fillText((m.partial ? 'المتبقي ' : '') + fmtShort(m.remaining) + ' ﷼', iL, ny + 6); }
         else { F(28, 500); ctx.fillText(m.months > 0 ? monthsLate(m.months) : 'متأخر', iL, ny + 4); }
         ctx.textAlign = 'right';
         if (i < shown.length - 1 || more.length) { ctx.strokeStyle = LINE; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(iL, ny + rh - 42); ctx.lineTo(iR, ny + rh - 42); ctx.stroke(); } });
       if (more.length) { const my = ry + 40 + acc, ms = more.reduce((a, m) => a + (m.remaining || 0), 0);
         F(30, 500); ctx.fillStyle = MUTE; ctx.fillText('و ' + more.length + ' آخرون', iR, my);
         if (ms > 0) { ctx.textAlign = 'left'; F(32, 600); ctx.fillStyle = RED; ctx.fillText(fmtShort(ms) + ' ﷼', iL, my + 2); ctx.textAlign = 'right'; } } } });
+    // 5) سداد جزئي هذا الشهر (أثناء المهلة) — يظهر فقط إن وُجد أحد
+    const parts = r.partials || [];
+    if (parts.length) {
+      const PROW = 108, pH = IN + 26 + 40 + parts.length * PROW + IN - 30;
+      blocks.push({ h: pH, paint: y => { cardBg(y, pH);
+        label('سداد جزئي هذا الشهر (' + parts.length + ')', y + IN + 26);
+        parts.forEach((m, i) => { const ny = y + IN + 26 + 80 + i * PROW;
+          F(35, 500); ctx.fillStyle = INK; ctx.fillText(m.name, iR, ny);
+          F(26, 400); ctx.fillStyle = MUTE; ctx.fillText(PARTIAL_LABEL, iR, ny + 40);
+          ctx.textAlign = 'left'; F(36, 600); ctx.fillStyle = ACC; ctx.fillText('المتبقي ' + fmtShort(m.remaining) + ' ﷼', iL, ny + 6); ctx.textAlign = 'right';
+          if (i < parts.length - 1) { ctx.strokeStyle = LINE; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(iL, ny + PROW - 42); ctx.lineTo(iR, ny + PROW - 42); ctx.stroke(); } });
+      } });
+    }
     let y = 360;
     blocks.forEach(b => { b.paint(y); y += b.h + 28; });
     ctx.textAlign = 'center'; F(26, 400); ctx.fillStyle = '#636890';
@@ -1436,17 +1433,21 @@ function memberNote(m, rem) {
     if (isPartial(m) && rem > 0) return { tone: 'warn', icon: 'bell', text: 'بقي ' + fmtShort(rem) + ' ريالًا فقط لإتمام اشتراكك. نقدّر مبادرتك بإكمالها متى تيسّر لك.' };
     return { tone: 'warn', icon: 'bell', text: 'يهمنا اكتمال مساهمات الجميع ليستمر الصندوق في خدمة العائلة. نأمل سداد المتبقي' + (rem > 0 ? ' (' + fmtShort(rem) + ' ريالًا)' : '') + ' في أقرب فرصة.' };
   }
+  if (m.status === 'awaiting' && isAwaitingPartial(m)) return { tone: 'info', icon: 'bell', text: 'سدّدت جزءًا من اشتراك هذا الشهر، والمتبقي عليك: ' + fmtShort(partialRemaining(m)) + ' ريال. شكرًا لك.' };
   if (m.status === 'awaiting') return { tone: 'info', icon: 'bell', text: 'اشتراكك لهذا الشهر قيد التحصيل، شكرًا لك مقدّمًا.' };
   if (m.status === 'new') return { tone: 'info', icon: 'sparkle', text: 'أهلًا بك في الصندوق، يسعدنا انضمامك.' };
   return null;
 }
 function buildMember(m) {
   const d = m.detail || null, owed = d && d.o ? d.o : [];
-  const rem = d ? Number(d.r) || 0 : (Number(m.remaining) || 0);
+  // المتأخر: المتبقي = ما انتهت مهلته فقط (rd)، لا يشمل الشهر الجاري أثناء مهلة السداد.
+  const rem = isAwaitingPartial(m) ? partialRemaining(m)
+    : ((m.status === 'late' && d && d.rd !== undefined) ? (Number(d.rd) || 0) : (d ? Number(d.r) || 0 : (Number(m.remaining) || 0)));
+  const partial = isPartial(m) || isAwaitingPartial(m);
   const months = owed.map((k, i) => {
     const p = k.split('-'), c = d.c || 0;
     let st = i < c ? 'ok' : (i === c && Number(d.p) > 0 ? 'part' : 'miss');
-    if (st === 'miss' && i === owed.length - 1 && m.status === 'awaiting') st = 'wait';
+    if (st === 'miss' && i === owed.length - 1 && (m.status === 'awaiting' || Number(d.g) === 1)) st = 'wait';
     return { name: MONTHS_AR[Number(p[1]) - 1] || k, year: p[0], st: st };
   });
   return {
@@ -1454,7 +1455,8 @@ function buildMember(m) {
     joined: d && d.j ? d.j : '', since: d && d.j ? monthsSince(d.j) : '',
     paid: d ? Number(d.t) || 0 : Number(m.amount) || 0,
     covered: d ? Number(d.c) || 0 : 0, owedN: owed.length, rem: rem,
-    sub: m.status === 'late' ? lateDetail(m) : '',
+    partial: partial,
+    sub: m.status === 'late' ? lateDetail(m) : (partial ? PARTIAL_LABEL + ' · المتبقي ' + fmtShort(rem) + ' ﷼' : ''),
     note: memberNote(m, rem),
     months: months, tx: d && d.x ? d.x : [],
     today: arDate(new Date().getFullYear() + '/' + (new Date().getMonth() + 1) + '/' + new Date().getDate())
@@ -1478,7 +1480,7 @@ function memberText(r) {
 }
 function memberBodyHtml(r) {
   const stCol = 'var(--' + (r.status === 'ok' ? 'ok' : (r.status === 'late' ? 'late' : (r.status === 'awaiting' ? 'awaiting' : (r.status === 'pending' ? 'pending' : 'new-member')))) + ')';
-  const hero = `<div class="sf-card" style="margin-top:2px"><div class="mr-hero">${memberRingHtml(r.m)}<div style="min-width:0"><div class="mr-name">${escapeHtml(r.name)}</div><div style="margin-top:5px"><span class="sf-pill ${statusClass(r.status)}">${r.label}</span></div>${r.joined ? `<div class="mr-since">عضو منذ ${escapeHtml(arDate(r.joined))} · ${escapeHtml(r.since)}</div>` : ''}</div></div></div>`;
+  const hero = `<div class="sf-card" style="margin-top:2px"><div class="mr-hero">${memberRingHtml(r.m)}<div style="min-width:0"><div class="mr-name">${escapeHtml(r.name)}</div><div style="margin-top:5px"><span class="sf-pill ${statusClass(r.status)}">${r.label}</span>${r.partial ? ` <span class="sf-pill partial">${PARTIAL_LABEL} · المتبقي ${fmtShort(r.rem)} ﷼</span>` : ''}</div>${r.joined ? `<div class="mr-since">عضو منذ ${escapeHtml(arDate(r.joined))} · ${escapeHtml(r.since)}</div>` : ''}</div></div></div>`;
   const tiles = `<div class="sf-card" style="margin-top:14px"><div class="mr-tiles">`
     + `<div class="mr-tile"><span class="sf-mu">إجمالي المسدَّد</span><b>${fmtShort(r.paid)}</b><small>ريال</small></div>`
     + `<div class="mr-tile"><span class="sf-mu">الأشهر المغطّاة</span><b>${r.owedN ? r.covered + ' من ' + r.owedN : '—'}</b><small>شهر مالي</small></div>`
@@ -1516,7 +1518,8 @@ function paintMember(r, createCanvas) {
     ctx.fillStyle = '#FFFFFF'; F(30, 400); ctx.fillText('تقرير العضو', R, 100);
     F(68, 600); ctx.fillText(r.name, R, 190);
     F(34, 500); ctx.fillText(r.label + (r.since ? '  ·  عضو منذ ' + arDate(r.joined) : ''), R, 256);
-    if (r.since) { F(28, 400); ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fillText('مدة العضوية: ' + r.since, R, 304); }
+    const line3 = [r.partial ? PARTIAL_LABEL + ' · المتبقي ' + fmtShort(r.rem) + ' ﷼' : '', r.since ? 'مدة العضوية: ' + r.since : ''].filter(Boolean).join('  ·  ');
+    if (line3) { F(28, 400); ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fillText(line3, R, 304); }
 
     const blocks = [];
     // الخانات الثلاث
@@ -1713,7 +1716,7 @@ async function handleUploadReceipt_(file) {
   el.insertAdjacentHTML('afterbegin', '<div class="admin-msg" id="rcBusy">جاري تجهيز الإيصال ورفعه...</div>');
   try {
     const f = await prepareReceiptFile_(file);
-    const result = await namelessPost_({ action: 'uploadExpenseReceipt', date: e.date, amount: e.amount, desc: e.description, mime: f.mime, name: f.name, data: f.data });
+    const result = await adminPost_({ action: 'uploadExpenseReceipt', date: e.date, amount: e.amount, desc: e.description, mime: f.mime, name: f.name, data: f.data });
     if (!result.success) throw new Error(result.error || 'خطأ غير معروف');
     e.rc = { id: result.id, mime: result.mime };
     receiptsFlash = '<div class="admin-msg success">تم حفظ الإيصال. يظهر للجميع خلال دقائق.</div>';
@@ -1724,7 +1727,7 @@ async function handleDeleteReceipt_(i) {
   const e = (EXPENSES_DATA || [])[i]; if (!e || !e.rc) return;
   if (!confirm('حذف إيصال هذه العملية؟')) return;
   try {
-    const result = await namelessPost_({ action: 'deleteExpenseReceipt', date: e.date, amount: e.amount, desc: e.description });
+    const result = await adminPost_({ action: 'deleteExpenseReceipt', date: e.date, amount: e.amount, desc: e.description });
     if (!result.success) throw new Error(result.error || 'خطأ غير معروف');
     delete e.rc; receiptsFlash = '<div class="admin-msg success">تم حذف الإيصال.</div>';
   } catch (err) { receiptsFlash = '<div class="admin-msg error">تعذّر الحذف: ' + escapeHtml(err.message) + '</div>'; }
@@ -2811,8 +2814,6 @@ const ADMIN_ACTIONS = [
   // 'reviewDate' أُزيل من القائمة عمدًا: تاريخ المراجعة أصبح معادلة تلقائية (=TODAY()-16) في الشيت،
   // وأي تحديث يدوي من هنا يكتب فوقها ويعيدها لتاريخ ثابت. الدالة/الخادم ما زالا موجودين احتياطًا.
   { value: 'subscriptionAmount', label: 'قيمة الاشتراك الشهري' },
-  { value: 'namelessOrder', label: 'ترتيب الحوالات بلا اسم' },
-  { value: 'siteActivity', label: 'نشاط الموقع' }
 ];
 
 function openAdminPanel() {
@@ -2937,15 +2938,6 @@ function openAdminPanel() {
           <div id="subscriptionAmountMsg"></div>
         </div>
 
-        <div class="admin-section" data-section="namelessOrder">
-          <div class="admin-field">
-            <label>ترتيب الحوالات بلا اسم</label>
-            <div class="admin-note">من 24 إلى 2 من الشهر التالي: الحوالة التي لا يكتب البنك اسم صاحبها تُسجَّل تلقائيًا على الأعضاء بالترتيب، ويبدأ الدور من الأول في كل نافذة جديدة. من هنا تعدّل قائمة الترتيب وتحرّك الدور الحالي يدويًا.</div>
-          </div>
-          <div class="admin-actions"><button class="admin-btn" id="showNamelessOrderBtn">عرض الترتيب وتعديله</button></div>
-          <div id="namelessOrderMsg"></div>
-        </div>
-
         <div class="admin-section" data-section="receipts">
           <div class="admin-field">
             <label>إيصالات المصروفات</label>
@@ -2953,15 +2945,6 @@ function openAdminPanel() {
           </div>
           <div class="admin-actions"><button class="admin-btn" id="showReceiptsBtn">عرض المصروفات والإيصالات</button></div>
           <div id="receiptsMsg"></div>
-        </div>
-
-        <div class="admin-section" data-section="siteActivity">
-          <div class="admin-field">
-            <label>نشاط الموقع</label>
-            <div class="admin-note">كم جهازًا فتح الموقع ومتى. كل جهاز له رقم ثابت، وتستطيع كتابة اسم بجانبه. لا يُسجَّل عنوان IP ولا أي اسم تلقائيًا.</div>
-          </div>
-          <div class="admin-actions"><button class="admin-btn" id="showSiteActivityBtn">عرض نشاط الموقع</button></div>
-          <div id="siteActivityMsg"></div>
         </div>
 
       </div>
@@ -2994,10 +2977,7 @@ function openAdminPanel() {
   document.getElementById('editExpenseBtn').addEventListener('click', handleEditExpense);
   document.getElementById('deleteExpenseBtn').addEventListener('click', handleDeleteExpense);
   document.getElementById('setSubscriptionAmountBtn').addEventListener('click', handleSetSubscriptionAmount);
-  document.getElementById('showNamelessOrderBtn').addEventListener('click', handleShowNamelessOrder);
-  document.getElementById('showSiteActivityBtn').addEventListener('click', handleShowSiteActivity);
   document.getElementById('showReceiptsBtn').addEventListener('click', handleShowReceipts);
-  initNamelessOrderUi_();
 
   const actionSelect = document.getElementById('adminActionSelect');
   const showSection = (val) => {
@@ -3530,185 +3510,12 @@ async function handleSetSubscriptionAmount() {
   } finally { btn.disabled = false; }
 }
 
-// ===== ترتيب الحوالات بلا اسم: عرض + تعديل يدوي =====
-let namelessData = null;   // آخر حالة محفوظة من السكربت
-let namelessDraft = null;  // قائمة معدّلة محليًا (غير محفوظة بعد)
-let namelessFlash = '';    // رسالة آخر إجراء
-
-function namelessMsgEl_() { return document.getElementById('namelessOrderMsg'); }
-function namelessFlashSet_(text, type) { namelessFlash = text ? '<div class="admin-msg ' + (type || 'success') + '">' + escapeHtml(text) + '</div>' : ''; }
-
-async function namelessPost_(payload) {
+// طلب إداري عام (POST بمفتاح المشرف) — يُستخدم لإيصالات المصروفات.
+async function adminPost_(payload) {
   const resp = await fetch(API_URL, { method: 'POST', body: JSON.stringify(Object.assign({ adminKey: adminKeyValue }, payload)) });
   const result = await resp.json();
   recordAdminKeyOutcome_(result);
   return result;
-}
-
-async function loadNamelessOrder_() {
-  const result = await namelessPost_({ action: 'getAdminData' });
-  if (!result.success) throw new Error(result.error || 'خطأ غير معروف');
-  namelessData = result.namelessOrder || null;
-  namelessDraft = null;
-}
-
-async function handleShowNamelessOrder() {
-  const msgEl = namelessMsgEl_();
-  if (!adminKeyValue) { msgEl.innerHTML = '<div class="admin-msg error">الرجاء إدخال مفتاح المشرف أولاً.</div>'; return; }
-  if (isAdminKeyCachedInvalid_()) { msgEl.innerHTML = ADMIN_KEY_CACHED_INVALID_MSG; return; }
-  const btn = document.getElementById('showNamelessOrderBtn');
-  btn.disabled = true;
-  msgEl.innerHTML = '<div class="admin-msg">جاري التحميل...</div>';
-  try {
-    await loadNamelessOrder_();
-    namelessFlash = '';
-    renderNamelessOrder_();
-  } catch (err) {
-    msgEl.innerHTML = '<div class="admin-msg error">تعذّر التحميل: ' + escapeHtml(err.message) + '</div>';
-  } finally { btn.disabled = false; }
-}
-
-function namelessCurrentList_() { return namelessDraft || (namelessData && namelessData.order) || []; }
-function namelessIsDirty_() {
-  return !!namelessDraft && namelessDraft.join('\u0001') !== ((namelessData && namelessData.order) || []).join('\u0001');
-}
-
-function renderNamelessOrder_() {
-  const msgEl = namelessMsgEl_();
-  const o = namelessData;
-  if (!o || !o.windowKey && !(o.order && o.order.length)) {
-    msgEl.innerHTML = '<div class="admin-msg">لا توجد بيانات ترتيب بعد.</div>';
-    return;
-  }
-  const saved = o.order || [];
-  const list = namelessCurrentList_();
-  const dirty = namelessIsDirty_();
-  const members = o.sheetMembers || [];
-  const total = saved.length;
-  const idx = Math.min(Number(o.nextIndex) || 0, total);
-  const done = idx >= total;
-  const status = o.windowKey ? (o.inWindowNow ? 'النافذة مفتوحة الآن' : 'النافذة مغلقة حاليًا (آخر نافذة)') + ' — نافذة ' + escapeHtml(o.windowKey) : 'لا توجد نافذة بعد (تبدأ من يوم 24)';
-  const nextLine = done
-    ? 'اكتمل ترتيب ' + total + ' عضوًا — أي حوالة زائدة بلا اسم تذهب لقائمة الانتظار.'
-    : 'الدور الحالي: <strong>' + escapeHtml(saved[idx]) + '</strong> (رقم ' + (idx + 1) + ' من ' + total + ')';
-  const assigned = (o.assigned || []).map(a => '<div style="display:flex;justify-content:space-between;font-size:13px;padding:3px 0;"><span>' + a.position + '. ' + escapeHtml(a.name) + '</span><span>' + escapeHtml(String(a.amount)) + ' ريال</span></div>').join('');
-
-  const used = {};
-  list.forEach(n => { used[n] = true; });
-  const rows = list.map((name, i) => {
-    const opts = members.filter(m => m === name || !used[m]);
-    if (opts.indexOf(name) === -1) opts.unshift(name);
-    const optHtml = opts.map(m => '<option value="' + escapeHtml(m) + '"' + (m === name ? ' selected' : '') + '>' + escapeHtml(m) + '</option>').join('');
-    const isDone = !dirty && o.windowKey && i < idx;
-    const isNow = !dirty && !done && i === idx;
-    const tag = isNow ? '<span class="nl-tag now">الدور الآن</span>' : isDone ? '<span class="nl-tag done">تم</span>' : '';
-    return '<div class="nl-row' + (isNow ? ' cur' : '') + '" data-i="' + i + '"><span class="nl-n">' + (i + 1) + '</span>'
-      + '<select class="admin-action-select nl-sel" data-act="rename" data-i="' + i + '">' + optHtml + '</select>' + tag
-      + '<button type="button" class="nl-btn" data-act="up" data-i="' + i + '"' + (i === 0 ? ' disabled' : '') + ' aria-label="للأعلى">↑</button>'
-      + '<button type="button" class="nl-btn" data-act="down" data-i="' + i + '"' + (i === list.length - 1 ? ' disabled' : '') + ' aria-label="للأسفل">↓</button>'
-      + '<button type="button" class="nl-btn del" data-act="del" data-i="' + i + '"' + (list.length <= 1 ? ' disabled' : '') + ' aria-label="حذف">✕</button></div>';
-  }).join('');
-  const free = members.filter(m => !used[m]);
-  const addHtml = free.length
-    ? '<div class="nl-inline"><select class="admin-action-select" id="nlAddSel">' + free.map(m => '<option value="' + escapeHtml(m) + '">' + escapeHtml(m) + '</option>').join('') + '</select><button type="button" class="admin-btn secondary" data-act="add">إضافة للقائمة</button></div>'
-    : '<div class="admin-note">كل أعضاء الشيت موجودون في القائمة.</div>';
-  const turnOpts = saved.map((n, i) => '<option value="' + i + '"' + (i === idx ? ' selected' : '') + '>' + (i + 1) + '. ' + escapeHtml(n) + '</option>').join('') + '<option value="' + total + '"' + (done ? ' selected' : '') + '>اكتمل الترتيب</option>';
-  const lock = dirty ? ' disabled' : '';
-
-  msgEl.innerHTML = '<div class="nl-box">' + namelessFlash
-    + '<div class="nl-card"><h4>الحالة</h4><div class="admin-note" style="margin:0 0 6px;">' + status + '</div><div class="nl-next">' + nextLine + '</div>'
-    + (assigned ? '<div style="margin-top:8px;border-top:1px solid var(--border);padding-top:6px;">' + assigned + '</div>' : '<div class="admin-note">لم تُسجَّل حوالات بلا اسم في هذه النافذة بعد.</div>') + '</div>'
-    + '<div class="nl-card"><h4>تحريك الدور</h4>'
-    + '<div class="nl-inline" style="margin-top:0;"><button type="button" class="admin-btn secondary" data-act="ptr-back"' + lock + '>رجوع دور</button><button type="button" class="admin-btn secondary" data-act="ptr-skip"' + lock + '>تخطي هذا الدور</button></div>'
-    + '<div class="nl-inline"><select class="admin-action-select" id="nlTurnSel"' + lock + '>' + turnOpts + '</select><button type="button" class="admin-btn secondary" data-act="ptr-set"' + lock + '>اجعله الدور القادم</button></div>'
-    + '<div class="nl-inline"><button type="button" class="admin-btn danger" data-act="ptr-reset"' + lock + '>تصفير الدور (من الأول)</button></div>'
-    + '<div class="admin-note">الرجوع والتحديد لا يلغيان ما سُجّل سابقًا، وإنما يغيّران من عليه الدور في الحوالة القادمة فقط.' + (dirty ? ' <span style="color:var(--pending)">احفظ تعديلات القائمة أو تراجع عنها أولًا.</span>' : '') + '</div></div>'
-    + '<div class="nl-card"><h4>قائمة الترتيب' + (o.isCustom ? ' <span class="nl-tag now">مخصّصة</span>' : '') + '</h4>' + rows + addHtml
-    + (dirty ? '<div class="nl-dirty">لديك تعديلات غير محفوظة.</div>' : '')
-    + '<div class="nl-inline"><button type="button" class="admin-btn" data-act="save"' + (dirty ? '' : ' disabled') + '>حفظ الترتيب</button><button type="button" class="admin-btn secondary" data-act="undo"' + (dirty ? '' : ' disabled') + '>تراجع عن التعديلات</button><button type="button" class="admin-btn secondary" data-act="restore"' + (o.isCustom || dirty ? '' : ' disabled') + '>استعادة الترتيب الأصلي</button></div>'
-    + '<div class="admin-note">يبقى المؤشر على موضعه (رقم الدور) عند إعادة الترتيب: العضو الذي يقع في هذا الموضع بعد الحفظ هو من عليه الدور. يُسجَّل كل تعديل في ورقة «سجل ترتيب الحوالات».</div></div></div>';
-}
-
-function namelessEnsureDraft_() { if (!namelessDraft) namelessDraft = ((namelessData && namelessData.order) || []).slice(); }
-
-async function namelessAction_(act, el) {
-  const msgEl = namelessMsgEl_();
-  if (!adminKeyValue) { msgEl.innerHTML = '<div class="admin-msg error">الرجاء إدخال مفتاح المشرف أولاً.</div>'; return; }
-  const i = el && el.getAttribute ? Number(el.getAttribute('data-i')) : NaN;
-
-  // تعديلات محلية على المسودة (بلا اتصال)
-  if (act === 'up' || act === 'down' || act === 'del' || act === 'add' || act === 'rename') {
-    namelessEnsureDraft_();
-    const d = namelessDraft;
-    if (act === 'up' && i > 0) { const t = d[i - 1]; d[i - 1] = d[i]; d[i] = t; }
-    else if (act === 'down' && i < d.length - 1) { const t = d[i + 1]; d[i + 1] = d[i]; d[i] = t; }
-    else if (act === 'del' && d.length > 1) d.splice(i, 1);
-    else if (act === 'add') { const sel = document.getElementById('nlAddSel'); if (sel && sel.value) d.push(sel.value); }
-    else if (act === 'rename') { d[i] = el.value; }
-    namelessFlash = '';
-    renderNamelessOrder_();
-    return;
-  }
-  if (act === 'undo') { namelessDraft = null; namelessFlash = ''; renderNamelessOrder_(); return; }
-
-  let payload, confirmMsg, okText;
-  const o = namelessData || {};
-  const saved = o.order || [];
-  const idx = Math.min(Number(o.nextIndex) || 0, saved.length);
-  if (act === 'save') {
-    payload = { action: 'setNamelessOrderList', list: namelessDraft };
-    confirmMsg = 'حفظ قائمة الترتيب الجديدة؟\n\n' + namelessDraft.map((n, k) => (k + 1) + '. ' + n).join('\n');
-    okText = 'تم حفظ قائمة الترتيب.';
-  } else if (act === 'restore') {
-    payload = { action: 'setNamelessOrderList', restoreDefault: true };
-    confirmMsg = 'استعادة قائمة الترتيب الأصلية (المكتوبة في السكربت)؟ ستُلغى القائمة المخصّصة.';
-    okText = 'تمت استعادة الترتيب الأصلي.';
-  } else if (act === 'ptr-skip') {
-    payload = { action: 'setNamelessPointer', mode: 'skip' };
-    confirmMsg = 'تخطي دور «' + (saved[idx] || '') + '» دون تسجيل أي حوالة؟';
-    okText = 'تم تخطي الدور.';
-  } else if (act === 'ptr-back') {
-    payload = { action: 'setNamelessPointer', mode: 'back' };
-    confirmMsg = 'الرجوع دورًا واحدًا؟ لن يُلغى ما سُجّل سابقًا.';
-    okText = 'تم الرجوع دورًا.';
-  } else if (act === 'ptr-set') {
-    const sel = document.getElementById('nlTurnSel');
-    payload = { action: 'setNamelessPointer', mode: 'set', index: Number(sel.value) };
-    confirmMsg = 'جعل الدور القادم: ' + (sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : '') + '؟';
-    okText = 'تم تحديد الدور.';
-  } else if (act === 'ptr-reset') {
-    payload = { action: 'setNamelessPointer', mode: 'reset' };
-    confirmMsg = 'تصفير الدور ليبدأ من العضو الأول؟';
-    okText = 'تم تصفير الدور.';
-  } else return;
-  if (!confirm(confirmMsg)) return;
-
-  document.querySelectorAll('#namelessOrderMsg button, #namelessOrderMsg select').forEach(x => { x.disabled = true; });
-  try {
-    const result = await namelessPost_(payload);
-    if (!result.success) { namelessFlashSet_(result.error || 'فشل التنفيذ', 'error'); }
-    else {
-      await loadNamelessOrder_();
-      namelessFlashSet_(okText, 'success');
-    }
-  } catch (err) {
-    namelessFlashSet_('تعذّر الاتصال بالسكربت: ' + err.message, 'error');
-  }
-  renderNamelessOrder_();
-}
-
-function initNamelessOrderUi_() {
-  const box = namelessMsgEl_();
-  if (!box || box._nlBound) return;
-  box._nlBound = true;
-  box.addEventListener('click', (e) => {
-    const b = e.target.closest('button[data-act]');
-    if (b && !b.disabled) namelessAction_(b.getAttribute('data-act'), b);
-  });
-  box.addEventListener('change', (e) => {
-    const sel = e.target.closest('select[data-act="rename"]');
-    if (sel) namelessAction_('rename', sel);
-  });
 }
 
 function showAdminMsg(text, type) { const el = document.getElementById('adminMsg'); if (el) el.innerHTML = `<div class="admin-msg ${type}">${text}</div>`; }
@@ -4350,149 +4157,6 @@ async function handleSubmitRows() {
   finally { if (submitBtn) submitBtn.disabled = false; }
 }
 
-/* ===== نشاط الموقع: إرسال زيارة مجهولة (معرّف جهاز عشوائي) + عرض الإحصاءات في لوحة المشرف ===== */
-const SA_ID_KEY = 'sila_did', SA_LAST_KEY = 'sila_did_ts', SA_MIN_GAP_MS = 30 * 60 * 1000;
-
-function saDeviceInfo_() {
-  const ua = navigator.userAgent || '';
-  let device = 'Other';
-  if (/iPhone|iPod/.test(ua)) device = 'iPhone';
-  else if (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) device = 'iPad';
-  else if (/Android/.test(ua)) device = 'Android';
-  else if (/Windows/.test(ua)) device = 'Windows';
-  else if (/Macintosh|Mac OS X/.test(ua)) device = 'Mac';
-  else if (/Linux/.test(ua)) device = 'Linux';
-  let browser = 'Other';
-  if (/SamsungBrowser/.test(ua)) browser = 'Samsung Internet';
-  else if (/Edg\//.test(ua)) browser = 'Edge';
-  else if (/OPR\/|Opera/.test(ua)) browser = 'Opera';
-  else if (/Firefox|FxiOS/.test(ua)) browser = 'Firefox';
-  else if (/Chrome|CriOS/.test(ua)) browser = 'Chrome';
-  else if (/Safari/.test(ua)) browser = 'Safari';
-  let standalone = false;
-  try { standalone = !!(window.navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)); } catch (e) {}
-  return { device: device, browser: browser, standalone: standalone };
-}
-
-function saDeviceId_() {
-  let id = '';
-  try { id = localStorage.getItem(SA_ID_KEY) || ''; } catch (e) { return ''; }
-  if (/^[a-z0-9]{12,40}$/.test(id)) return id;
-  let r = '';
-  try {
-    const a = new Uint8Array(16); crypto.getRandomValues(a);
-    r = Array.from(a, b => (b % 36).toString(36)).join('');
-  } catch (e) { for (let i = 0; i < 16; i++) r += Math.floor(Math.random() * 36).toString(36); }
-  try { localStorage.setItem(SA_ID_KEY, r); } catch (e) { return ''; }
-  return r;
-}
-
-async function saGeo_() {
-  // دالة Vercel الخاصة بالموقع (نفس النطاق). تفشل بصمت خارج Vercel فتُرسل الزيارة بلا IP.
-  try {
-    const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 3000);
-    const r = await fetch('/api/whoami', { cache: 'no-store', signal: ctl.signal });
-    clearTimeout(to);
-    if (!r.ok) return {};
-    const j = await r.json();
-    return { ip: String(j.ip || ''), country: String(j.country || ''), city: String(j.city || '') };
-  } catch (e) { return {}; }
-}
-
-async function trackSiteVisit_() {
-  try {
-    const now = Date.now();
-    let last = 0;
-    try { last = Number(localStorage.getItem(SA_LAST_KEY)) || 0; } catch (e) {}
-    if (now - last < SA_MIN_GAP_MS) return;
-    const id = saDeviceId_();
-    if (!id) return;
-    try { localStorage.setItem(SA_LAST_KEY, String(now)); } catch (e) {}
-    const info = saDeviceInfo_();
-    const geo = await saGeo_();
-    fetch(API_URL, { method: 'POST', keepalive: true, body: JSON.stringify({ action: 'trackVisit', deviceId: id, device: info.device, browser: info.browser, standalone: info.standalone, ip: geo.ip || '', country: geo.country || '', city: geo.city || '' }) }).catch(() => {});
-  } catch (e) { /* لا يؤثر على الموقع أبدًا */ }
-}
-setTimeout(trackSiteVisit_, 3500);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(trackSiteVisit_, 1500); });
-
-let siteActivityData = null;
-let siteActivityFlash = '';
-function siteMsgEl_() { return document.getElementById('siteActivityMsg'); }
-
-function saFmt_(str) {
-  const m = String(str || '').match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})$/);
-  if (!m) return escapeHtml(String(str || ''));
-  const h = +m[4], h12 = h % 12 === 0 ? 12 : h % 12;
-  return `<bdi dir="rtl">${+m[3]} ${MONTHS_AR[+m[2] - 1]} · ${h12}:${m[5]} ${h < 12 ? 'ص' : 'م'}</bdi>`;
-}
-
-function renderSiteActivity_() {
-  const el = siteMsgEl_(); const a = siteActivityData;
-  if (!el || !a) return;
-  const stat = (label, o) => `<div class="sa-stat"><b>${o.devices}</b><span>${label}</span><span style="display:block;margin-top:2px">${o.visits} زيارة</span></div>`;
-  const maxD = Math.max(1, ...a.days14.map(d => d.devices));
-  const bars = a.days14.map(d => {
-    const h = d.devices ? Math.max(6, Math.round(d.devices / maxD * 64)) : 3;
-    return `<div class="sa-bar" title="${escapeHtml(d.date)}: ${d.devices} جهاز، ${d.visits} زيارة"><b>${d.devices || ''}</b><i style="height:${h}px;${d.devices ? '' : 'opacity:.25'}"></i><em>${Number(d.date.slice(8))}</em></div>`;
-  }).join('');
-  const r = a.returning || { devices: 0, returning: 0 };
-  const rp = r.devices ? Math.round(r.returning / r.devices * 100) : 0;
-  const types = Object.keys(a.types || {}).sort((x, y) => a.types[y] - a.types[x]).map(k => `<span>${escapeHtml(k)} ${a.types[k]}</span>`).join('');
-  const devs = (a.devices || []).map(d => `
-    <div class="sa-dev" data-num="${d.n}">
-      <div class="h"><strong>جهاز ${String(d.n).padStart(3, '0')}${d.name ? ' · ' + escapeHtml(d.name) : ''}</strong>${d.activeNow ? '<span class="on">نشط الآن</span>' : ''}</div>
-      <div class="m"><bdi dir="ltr">${escapeHtml(d.type)}</bdi>${d.ip ? `<br>عنوان IP: <bdi dir="ltr">${escapeHtml(d.ip)}</bdi>${(d.city || d.country) ? '<br>الموقع التقريبي: <bdi>' + escapeHtml([d.city, d.country].filter(Boolean).join('، ')) + '</bdi>' : ''}` : '<br>عنوان IP: غير متوفر'}${d.sameIp && d.sameIp.length ? `<br><span class="sa-same">نفس الشبكة مع: ${d.sameIp.map(x => 'جهاز ' + String(x).padStart(3, '0')).join('، ')}</span>` : ''}<br>عدد الزيارات: ${d.visits}<br>أول ظهور: ${saFmt_(d.first)}<br>آخر ظهور: ${saFmt_(d.last)}</div>
-      <div class="nm"><input type="text" maxlength="40" placeholder="اسم الجهاز (اختياري)" value="${escapeHtml(d.name)}" aria-label="اسم الجهاز ${d.n}"><button type="button" class="admin-btn sa-name-btn">حفظ</button></div>
-    </div>`).join('');
-  el.innerHTML = `${siteActivityFlash}
-    <div class="sa-box">
-      <div class="sa-stats">${stat('اليوم', a.today)}${stat('آخر 7 أيام', a.d7)}${stat('آخر 30 يومًا', a.d30)}</div>
-      <div class="sa-note">الأرقام الكبيرة = عدد الأجهزة المختلفة (يُحسب الجهاز مرة واحدة مهما تكرر دخوله).</div>
-      <div class="sa-note"><strong>العائدون:</strong> ${r.returning} من ${r.devices} جهازًا${r.devices ? ' (' + rp + '%)' : ''} زاروا الموقع في أكثر من يوم خلال 30 يومًا.</div>
-      <div class="sa-bars" aria-label="الأجهزة يوميًا آخر 14 يومًا">${bars}</div>
-      <div class="sa-note" style="text-align:center;margin-top:4px">الأجهزة في كل يوم، آخر 14 يومًا</div>
-      ${types ? `<div class="sa-types">${types}</div>` : ''}
-      <div class="sa-note" style="margin-top:14px"><strong>الأجهزة (${a.totalDevices}):</strong> الأحدث ظهورًا أولًا.</div>
-      ${devs || '<div class="sa-note">لا توجد أجهزة مسجّلة بعد. افتح الموقع من جوالك وانتظر قليلًا ثم حدّث هذه الصفحة.</div>'}
-    </div>`;
-  el.querySelectorAll('.sa-name-btn').forEach(btn => btn.addEventListener('click', () => handleNameDevice_(btn)));
-}
-
-async function handleShowSiteActivity() {
-  const msgEl = siteMsgEl_();
-  if (!adminKeyValue) { msgEl.innerHTML = '<div class="admin-msg error">الرجاء إدخال مفتاح المشرف أولاً.</div>'; return; }
-  if (isAdminKeyCachedInvalid_()) { msgEl.innerHTML = ADMIN_KEY_CACHED_INVALID_MSG; return; }
-  const btn = document.getElementById('showSiteActivityBtn');
-  btn.disabled = true;
-  msgEl.innerHTML = '<div class="admin-msg">جاري التحميل...</div>';
-  try {
-    const result = await namelessPost_({ action: 'getSiteActivity' });
-    if (!result.success) throw new Error(result.error || 'خطأ غير معروف');
-    siteActivityData = result; siteActivityFlash = '';
-    renderSiteActivity_();
-  } catch (err) {
-    msgEl.innerHTML = '<div class="admin-msg error">تعذّر التحميل: ' + escapeHtml(err.message) + '</div>';
-  } finally { btn.disabled = false; }
-}
-
-async function handleNameDevice_(btn) {
-  const box = btn.closest('.sa-dev'); if (!box) return;
-  const num = Number(box.dataset.num);
-  const name = box.querySelector('input').value;
-  btn.disabled = true;
-  try {
-    const result = await namelessPost_({ action: 'nameDevice', number: num, name: name });
-    if (!result.success) throw new Error(result.error || 'خطأ غير معروف');
-    const d = (siteActivityData.devices || []).find(x => x.n === num);
-    if (d) d.name = result.name || '';
-    siteActivityFlash = '<div class="admin-msg success">تم حفظ اسم الجهاز.</div>';
-    renderSiteActivity_();
-  } catch (err) {
-    siteActivityFlash = '<div class="admin-msg error">تعذّر الحفظ: ' + escapeHtml(err.message) + '</div>';
-    renderSiteActivity_();
-  }
-}
 </script>
 </body>
 </html>
