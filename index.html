@@ -759,9 +759,9 @@ footer{text-align:center;color:var(--text-3)!important;font-size:12px;padding:0 
 [data-theme="dark"] .fc-pl:not(.pn) rect{fill:var(--surface)}
 .fc-fy2{fill:var(--awaiting);opacity:.045}.fc-fyl{stroke:var(--awaiting);stroke-width:1.4;stroke-dasharray:3 3;opacity:.7}
 .fc-pl.pfy rect{fill:var(--surface);stroke:var(--awaiting)}.fc-pl.pfy text{fill:var(--awaiting)}
-.fc-pl.pdone rect{fill:var(--ok-dim);stroke:var(--ok)}.fc-pl.pdone text{fill:var(--ok)}.fc-paid{fill:var(--ok);stroke:var(--surface);stroke-width:2}
+.fc-pl.pdone rect{fill:var(--ok-dim);stroke:var(--ok)}.fc-pl.pdone text{fill:var(--ok)}.fc-paid{fill:var(--ok);stroke:var(--surface);stroke-width:2}.fc-paidg text{fill:#fff;font-size:9.5px;font-weight:700}
 .fc-ed{stroke:var(--surface);stroke-width:2}.fc-ed.mesar{fill:#E9A23B}.fc-ed.diya{fill:#2F8FE0}.fc-ed.mutair{fill:var(--late)}
-.fc-lg2{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-size:11px;color:var(--text-2)}.fc-lg2 b{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:middle;margin-inline-end:5px}
+.fc-lg2{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-size:11px;color:var(--text-2)}.fc-lg2 b.fc-lgok{width:13px;height:13px;background:var(--ok);color:#fff;font-size:8.5px;line-height:13px;text-align:center}.fc-lg2 b{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:middle;margin-inline-end:5px}
 .fc-pl.pn rect{fill:var(--text-1);stroke:none}.fc-pl.pn text{fill:var(--surface)}
 .fc-pl.pa rect{fill:var(--surface);stroke:#6A4DF4;stroke-opacity:.5}.fc-pl.pa text{fill:#6A4DF4}
 .fc-evd{fill:var(--surface);stroke:#E9A23B;stroke-width:2.2}.fc-evd.m{stroke:var(--late)}
@@ -1442,7 +1442,7 @@ function forecastHtml(d) {
     const list = x.ev.slice().sort((a, b) => (a.type === 'mutair') - (b.type === 'mutair'));
     return list.map((e, k) => { const dx = (k - (list.length - 1) / 2) * 9;
       const dot = `<circle cx="${(px + dx).toFixed(1)}" cy="${py.toFixed(1)}" r="5" class="fc-ed ${e.type}"/>`;
-      return e.type === 'mutair' ? dot + pill(px, py - 18, 'زواج المطير ' + k1(mutairCost), 'pm fc-p1 fc-evl', px < padL + 40 ? 'l' : 'c', py + 20) : dot; }).join(''); }).join('');
+      return dot; }).join(''); }).join('');
   // فاصل كل سنة مالية تبدأ داخل الرسم (نهاية شهر سبتمبر المالي = بداية أكتوبر)
   let fyMarks = '';
   for (let fy = 1; fy < 10; fy++) {
@@ -1460,9 +1460,8 @@ function forecastHtml(d) {
   // حالات صُرفت فعلًا: علامة ✓ على الخط الفعلي (الارتفاع بالاستيفاء بين نقاط الخط)
   const actI = f.pts.map(x => [x.i, x.actual]).concat([[f.nowI, f.B]]);
   const yAt = i => { for (let k = 1; k < actI.length; k++) if (i <= actI[k][0]) { const a = actI[k - 1], b = actI[k], t = (i - a[0]) / Math.max(1e-6, b[0] - a[0]); return a[1] + (b[1] - a[1]) * t; } return f.B; };
-  const paidMarks = (f.paidPts || []).map(e => { const px = X(e.i), py = Y(yAt(e.i)), c = e.c;
-    const txt = '✓ ' + k1(e.amount);   // اللون الأخضر = حالة صُرفت (مذكور في مفتاح الألوان)
-    return `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4.5" class="fc-paid"/>` + pill(px, py - 20, txt, 'pdone fc-p1', px > W - padR - 50 ? 'r' : 'c', py + 20); }).join('');
+  const paidMarks = (f.paidPts || []).map(e => { const px = X(e.i), py = Y(yAt(e.i));
+    return `<g class="fc-paidg"><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="7.5" class="fc-paid"/><text x="${px.toFixed(1)}" y="${(py + 3.6).toFixed(1)}" text-anchor="middle">✓</text></g>`; }).join('');
   const svg = `<svg class="fc-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="مسار رصيد الصندوق المتوقع حتى نهاية السنة المالية التالية">
     <defs>
       <linearGradient id="fcAct" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#4C6FFF"/><stop offset="1" stop-color="#8B6CFF"/></linearGradient>
@@ -1483,8 +1482,8 @@ function forecastHtml(d) {
     <line x1="${nowPt[0].toFixed(1)}" x2="${nowPt[0].toFixed(1)}" y1="${padT - 14}" y2="${baseY}" class="fc-now"/>
     ${pill(nowPt[0], padT - 24, 'اليوم ' + k1(f.B), 'pn', 'c')}
     ${opening}
-    ${paidMarks}
     <circle cx="${nowPt[0].toFixed(1)}" cy="${nowPt[1].toFixed(1)}" r="9" class="fc-pulse"/><circle cx="${nowPt[0].toFixed(1)}" cy="${nowPt[1].toFixed(1)}" r="4.5" class="fc-dot"/>
+    ${paidMarks}
     ${xl}
     <line class="fc-guide" x1="0" x2="0" y1="${padT}" y2="${baseY}" style="display:none"/>
     <circle class="fc-hb" r="4.5" style="display:none"/><circle class="fc-hw" r="4.5" style="display:none"/>
@@ -1495,7 +1494,7 @@ function forecastHtml(d) {
     <div class="sf-row2"><div class="sf-t">مسار الصندوق المتوقع</div><span class="sf-pill awaiting">حتى ${escapeHtml(fcNameY(f.end.key))}</span></div>
     <div class="fc-wrap">${svg}<div class="fc-tip" id="fcTip" hidden></div></div>
     <div class="fc-legend"><span><i class="l-act"></i>الرصيد الفعلي</span><span><i class="l-best"></i>إذا لم تُصرف حالات</span><span><i class="l-worst"></i>إذا صُرفت كل الحالات</span></div>
-    <div class="fc-lg2"><span><b style="background:#E9A23B"></b>زواج المسعر</span><span><b style="background:#2F8FE0"></b>دية</span><span><b style="background:var(--late)"></b>زواج المطير</span><span><b style="background:var(--ok)"></b>حالة صُرفت</span></div>
+    <div class="fc-lg2"><span><b style="background:#E9A23B"></b>زواج المسعر</span><span><b style="background:#2F8FE0"></b>دية</span><span><b style="background:var(--late)"></b>زواج المطير</span><span><b class="fc-lgok">✓</b>زواج تم صرفه</span></div>
   </div>`;
 }
 
