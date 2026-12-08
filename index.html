@@ -732,8 +732,9 @@ footer{text-align:center;color:var(--text-3)!important;font-size:12px;padding:0 
 .fc-resl{fill:var(--late);font-size:8.6px;font-weight:600;opacity:.9}
 .fc-act{fill:none;stroke:url(#fcAct);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
 .fc-acta{opacity:0}
-.fc-best{fill:none;stroke:var(--awaiting);stroke-width:2.2;stroke-dasharray:6 5;stroke-linecap:round}
-.fc-worst{fill:none;stroke:#E9A23B;stroke-width:2.2;stroke-dasharray:6 5;stroke-linecap:round}
+.fc-best{fill:none;stroke:var(--awaiting);stroke-width:1.6;stroke-dasharray:4 5;stroke-linecap:round;opacity:.55}
+.fc-exp{fill:none;stroke:#E9A23B;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.fc-worst{fill:none;stroke:var(--late);stroke-width:1.6;stroke-dasharray:4 5;stroke-linecap:round;opacity:.55}
 .fc-fore{opacity:0}
 .fc-ev circle{fill:var(--surface);stroke:#E9A23B;stroke-width:1.6}
 .fc-ev text{fill:#C47F12;font-size:8.5px;font-weight:700}
@@ -762,13 +763,14 @@ footer{text-align:center;color:var(--text-3)!important;font-size:12px;padding:0 
 .fc-pl.pdone rect{fill:var(--ok-dim);stroke:var(--ok)}.fc-pl.pdone text{fill:var(--ok)}.fc-paid{fill:var(--ok);stroke:var(--surface);stroke-width:2}.fc-paidg text{fill:#fff;font-size:9.5px;font-weight:700}
 .fc-ed{stroke:var(--surface);stroke-width:2}.fc-ed.mesar{fill:#E9A23B}.fc-ed.diya{fill:#2F8FE0}.fc-ed.mutair{fill:var(--late)}
 .fc-lg2{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-size:11px;color:var(--text-2)}.fc-lg2 b.fc-lgok{width:13px;height:13px;background:var(--ok);color:#fff;font-size:8.5px;line-height:13px;text-align:center}.fc-lg2 b{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:middle;margin-inline-end:5px}
+.fc-pl.pexp rect{fill:#E9A23B;stroke:none}.fc-pl.pexp text{fill:#fff}
 .fc-pl.pn rect{fill:var(--text-1);stroke:none}.fc-pl.pn text{fill:var(--surface)}
 .fc-pl.pa rect{fill:var(--surface);stroke:#6A4DF4;stroke-opacity:.5}.fc-pl.pa text{fill:#6A4DF4}
 .fc-evd{fill:var(--surface);stroke:#E9A23B;stroke-width:2.2}.fc-evd.m{stroke:var(--late)}
 .fc-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:11.5px;color:var(--text-2)}
 .fc-legend span,.fc-tip .r{white-space:nowrap}
 .fc-legend i,.fc-tip i{display:inline-block;width:16px;height:0;vertical-align:middle;margin-inline-end:5px;border-top:3px solid}
-i.l-act{border-color:#6A4DF4!important;border-radius:2px}i.l-best{border-top:2.5px dashed var(--awaiting)!important}i.l-worst{border-top:2.5px dashed #E9A23B!important}i.l-res{border-top:2px dashed var(--late)!important}
+i.l-act{border-color:#6A4DF4!important;border-radius:2px}i.l-exp{border-top:3px solid #E9A23B!important;border-radius:2px}i.l-best{border-top:2px dashed var(--awaiting)!important;opacity:.6}i.l-worst{border-top:2.5px dashed #E9A23B!important}i.l-res{border-top:2px dashed var(--late)!important}
 .fc-evkey{font-size:10.5px;color:var(--text-3);margin-top:6px}
 .fc-notes{margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}
 .fc-note{display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-size:12.5px;line-height:1.75;color:var(--text-1)}
@@ -1323,9 +1325,19 @@ function buildForecast(d) {
   const frac = Math.max(0.03, Math.min(0.97, (Date.now() - cs) / (ce - cs)));
   const nowI = fcKeyDiff(openKey, cur) - 1 + frac;
 
-  // جدولة الحالات (أسوأ حال): المتبقي من السنة الجارية يُوزَّع على أشهرها، وكل سنة لاحقة كاملة
-  const events = {}; // key -> [{type, amount}]
-  const addEv = (k, type, amount) => { (events[k] = events[k] || []).push({ type: type, amount: amount }); };
+  // معدل الحالات السنوي من التاريخ الفعلي (آخر 24 شهرًا، أو منذ أول مصروف مسجّل إن كان أقل)
+  const hist = { mesar: 0, mutair: 0, diya: 0 }; let firstHist = null;
+  (Array.isArray(d.expensesList) ? d.expensesList : []).forEach(e => { const k = fcKeyOfDate(e.date); if (!k) return;
+    if (!firstHist || fcKeyDiff(k, firstHist) > 0) firstHist = k;
+    if (fcKeyDiff(k, cur) > 24) return; const c = fcClassify(e.description); if (c) Object.keys(c).forEach(t => { hist[t] += c[t]; }); });
+  const histYears = Math.max(1, Math.min(24, firstHist ? fcKeyDiff(firstHist, cur) + 1 : 12) / 12);
+  const expPerYear = { mesar: Math.min(FC.mesarMax, Math.round(hist.mesar / histYears)), diya: Math.min(FC.diyaMax, Math.round(hist.diya / histYears)),
+    mutair: FC.mutairMax };   // المطير بلا تاريخ بعد (يبدأ مع السنة الثانية): يُفترض حده الأقصى
+  // جدولة الحالات: المتبقي من السنة الجارية يُوزَّع على أشهرها، وكل سنة لاحقة كاملة
+  // events = الحد الأقصى في اللائحة (أدنى رصيد)، expEvents = حسب المعدل التاريخي (المتوقع)
+  const events = {}, expEvents = {}; // key -> [{type, amount}]
+  let addTo = events;
+  const addEv = (k, type, amount) => { (addTo[k] = addTo[k] || []).push({ type: type, amount: amount }); };
   const curFy0 = fyOf(cur);
   const lastKey = fcKeyAdd(FC.fiscalStartKey, (curFy0 + 2) * 12 - 1);   // آخر شهر في السنة المالية التالية
   const horizon = fcKeyDiff(cur, lastKey);
@@ -1333,32 +1345,36 @@ function buildForecast(d) {
   const spread = (keys, n) => { const out = []; for (let i = 0; i < n && keys.length; i++) out.push(keys[Math.min(keys.length - 1, Math.floor((i + 0.5) * keys.length / n))]); return out; };
   const curFy = fyOf(cur);
   let remain = null;
+  [[events, { mesar: FC.mesarMax, diya: FC.diyaMax, mutair: FC.mutairMax }], [expEvents, expPerYear]].forEach(([target, cap]) => { addTo = target;
   for (let fy = curFy; ; fy++) {
     const fyStart = fcKeyAdd(FC.fiscalStartKey, fy * 12);
     if (fcKeyDiff(fyStart, lastKey) < 0) break;
     const from = fy === curFy ? fcKeyAdd(cur, 1) : fyStart;
     const months = []; for (let k = from; fcKeyDiff(k, fcKeyAdd(fyStart, 11)) >= 0; k = fcKeyAdd(k, 1)) months.push(k);
     const u = used[fy] || { mesar: 0, mutair: 0, diya: 0 };
-    const rM = Math.max(0, FC.mesarMax - u.mesar), rD = Math.max(0, FC.diyaMax - u.diya);
-    const mutairOn = fy >= FC.mutairDelayYears, rT = mutairOn ? Math.max(0, FC.mutairMax - u.mutair) : 0;
-    if (fy === curFy) remain = { mesar: rM, diya: rD, mutair: rT, fyEnd: fcKeyAdd(fyStart, 11) };
+    const rM = Math.max(0, cap.mesar - u.mesar), rD = Math.max(0, cap.diya - u.diya);
+    const mutairOn = fy >= FC.mutairDelayYears, rT = mutairOn ? Math.max(0, cap.mutair - u.mutair) : 0;
+    if (fy === curFy && target === events) remain = { mesar: rM, diya: rD, mutair: rT, fyEnd: fcKeyAdd(fyStart, 11) };
     if (!months.length) continue;
     // زواج المطير في منتصف سنته المالية (لا في أولها) حتى تكون نصف إيرادات تلك السنة قد دخلت
     if (rT) addEv(months[Math.min(months.length - 1, Math.floor(months.length / 2))], 'mutair', mutairCost);
     spread(months, rM).forEach(k => addEv(k, 'mesar', mesarCost));
     if (rD) addEv(months[Math.min(months.length - 1, Math.floor(months.length * 0.75))], 'diya', FC.diya);
   }
+  });
   const mutairStart = fcKeyAdd(FC.fiscalStartKey, FC.mutairDelayYears * 12);
 
   // التوقع من نهاية الشهر الجاري
   const curEndBase = B + Math.max(0, monthly - (C[cur] || 0)) - 0;
-  let best = curEndBase, worst = curEndBase - (events[cur] || []).reduce((a, e) => a + e.amount, 0);
-  const fpts = [{ i: fcKeyDiff(openKey, cur), key: cur, best: best, worst: worst, ev: events[cur] || [] }];
+  const sum = ev => (ev || []).reduce((a, e) => a + e.amount, 0);
+  let best = curEndBase, worst = curEndBase - sum(events[cur]), exp = curEndBase - sum(expEvents[cur]);
+  const fpts = [{ i: fcKeyDiff(openKey, cur), key: cur, best: best, worst: worst, exp: exp, ev: events[cur] || [], expEv: expEvents[cur] || [] }];
   for (let n = 1; n <= horizon; n++) {
-    const k = fcKeyAdd(cur, n), ev = events[k] || [];
-    best += monthly; worst += monthly - ev.reduce((a, e) => a + e.amount, 0);
-    fpts.push({ i: fcKeyDiff(openKey, k), key: k, best: best, worst: worst, ev: ev });
+    const k = fcKeyAdd(cur, n), ev = events[k] || [], xev = expEvents[k] || [];
+    best += monthly; worst += monthly - sum(ev); exp += monthly - sum(xev);
+    fpts.push({ i: fcKeyDiff(openKey, k), key: k, best: best, worst: worst, exp: exp, ev: ev, expEv: xev });
   }
+  const expSameAsWorst = fpts.every(x => Math.abs(x.exp - x.worst) < 1);
 
   // الصعوبات والملاحظات (تتغير تلقائيًا حسب الأرقام)
   const notes = [];
@@ -1398,7 +1414,7 @@ function buildForecast(d) {
   const paidPts = paid.map(e => { const q = String(e.date).split(/[\/\-]/).map(Number), kp = e.key.split('-').map(Number);
     const s0 = new Date(kp[0], kp[1] - 1, 24), s1 = new Date(kp[0], kp[1], 24), dt = new Date(q[0], q[1] - 1, q[2]);
     return Object.assign({ i: fcKeyDiff(openKey, e.key) - 1 + Math.max(0, Math.min(1, (dt - s0) / (s1 - s0))) }, e); }).filter(e => e.i >= 0 && e.i <= nowI);
-  return { pts: pts, fpts: fpts, nowI: nowI, paidPts: paidPts, B: B, cur: cur, end: end, monthly: monthly, payers: payers, sub: sub, rate: rate,
+  return { pts: pts, fpts: fpts, nowI: nowI, paidPts: paidPts, expSameAsWorst: expSameAsWorst, expPerYear: expPerYear, B: B, cur: cur, end: end, monthly: monthly, payers: payers, sub: sub, rate: rate,
     memberCount: memberCount, notes: notes, openKey: openKey, opening: true };
 }
 
@@ -1409,7 +1425,7 @@ function forecastHtml(d) {
   const W = 360, H = 310, padL = 50, padR = 16, padT = 44, padB = 38;
   const maxI = f.fpts[f.fpts.length - 1].i;
   const X = i => W - padR - (i / maxI) * (W - padL - padR);   // RTL: الأقدم يمينًا
-  const vals = f.pts.map(x => x.actual).concat(f.fpts.map(x => x.best), f.fpts.map(x => x.worst), [FC.reserve, f.B, 0]);
+  const vals = f.pts.map(x => x.actual).concat(f.fpts.map(x => x.best), f.fpts.map(x => x.worst), f.fpts.map(x => x.exp), [FC.reserve, f.B, 0]);
   const lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals) * 1.06;
   const Y = v => padT + (hi - v) / (hi - lo) * (H - padT - padB);
   const P = arr => arr.map((q, k) => (k ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' ');
@@ -1419,6 +1435,7 @@ function forecastHtml(d) {
   const act = f.pts.map(x => [X(x.i), Y(x.actual)]).concat([nowPt]);
   const bestA = [nowPt].concat(f.fpts.map(x => [X(x.i), Y(x.best)]));
   const worstA = [nowPt].concat(f.fpts.map(x => [X(x.i), Y(x.worst)]));
+  const expA = [nowPt].concat(f.fpts.map(x => [X(x.i), Y(x.exp)]));
   const band = P(bestA) + ' ' + P(worstA.slice().reverse()).replace(/^M/, 'L') + ' Z';
   const baseY = H - padB;
   const actArea = smooth(act) + ' L' + nowPt[0].toFixed(1) + ' ' + baseY + ' L' + act[0][0].toFixed(1) + ' ' + baseY + ' Z';
@@ -1438,8 +1455,8 @@ function forecastHtml(d) {
     if (t.indexOf('mutair') >= 0) return 'زواج المطير ' + k1(mutairCost);
     return (m ? 'زواج' + (m > 1 ? ' ×' + m : '') : '') + (t.indexOf('diya') >= 0 ? (m ? ' + ' : '') + 'دية' : ''); };
   // الحالات المتوقعة: نقطة ملونة لكل نوع (المسعر برتقالي، الدية أزرق)؛ وزواج المطير وحده بعبارة لأنه الأكبر
-  const evs = f.fpts.filter(x => x.ev.length).map(x => { const px = X(x.i), py = Y(x.worst);
-    const list = x.ev.slice().sort((a, b) => (a.type === 'mutair') - (b.type === 'mutair'));
+  const evs = f.fpts.filter(x => x.expEv.length).map(x => { const px = X(x.i), py = Y(x.exp);
+    const list = x.expEv.slice().sort((a, b) => (a.type === 'mutair') - (b.type === 'mutair'));
     return list.map((e, k) => { const dx = (k - (list.length - 1) / 2) * 9;
       const dot = `<circle cx="${(px + dx).toFixed(1)}" cy="${py.toFixed(1)}" r="5" class="fc-ed ${e.type}"/>`;
       return dot; }).join(''); }).join('');
@@ -1454,8 +1471,8 @@ function forecastHtml(d) {
       + pill(bx, padT - 24, 'بداية السنة المالية ' + (fy === 1 ? 'الثانية' : fy === 2 ? 'الثالثة' : (fy + 1)) + ' · ' + fcName(startKey) + ' ' + startKey.split('-')[0], 'pfy', 'c');
   }
   const resY = Y(FC.reserve);
-  const lastI = maxI, eb = f.end.best, ew = f.end.worst;
-  const ends = pill(X(lastI) - 4, Y(eb), k1(eb), 'pb', 'r') + pill(X(lastI) - 4, Math.max(Y(ew), Y(eb) + 22), k1(ew), ew < FC.reserve ? 'pr' : 'pw', 'r');
+  const lastI = maxI, eb = f.end.best, ee = f.end.exp;
+  const ends = pill(X(lastI) - 4, Y(eb), k1(eb), 'pbt', 'r') + pill(X(lastI) - 4, Math.max(Y(ee), Y(eb) + 22), k1(ee), ee < FC.reserve ? 'pr' : 'pw', 'r');
   const opening = '';
   // حالات صُرفت فعلًا: علامة ✓ على الخط الفعلي (الارتفاع بالاستيفاء بين نقاط الخط)
   const actI = f.pts.map(x => [x.i, x.actual]).concat([[f.nowI, f.B]]);
@@ -1474,9 +1491,10 @@ function forecastHtml(d) {
     <line x1="${padL}" x2="${W - padR}" y1="${resY.toFixed(1)}" y2="${resY.toFixed(1)}" class="fc-res"/>
     ${pill(X(maxI * 0.5), Math.min(baseY - 10, resY + 14), 'الحد الأدنى للاحتياطي ' + k1(FC.reserve), 'pres fc-p1', 'c', resY - 14)}
     <g class="fc-fore"><path d="${band}" fill="url(#fcBand)"/>
-      <path d="${smooth(bestA)}" class="fc-best"/><path d="${smooth(worstA)}" class="fc-worst"/>
+      <path d="${smooth(bestA)}" class="fc-best"/>${f.expSameAsWorst ? '' : `<path d="${smooth(worstA)}" class="fc-worst"/>`}<path d="${smooth(expA)}" class="fc-exp"/>
       ${evs}${ends}
-      ${pill((X(maxI * 0.42)).toFixed(1) * 1, Y(f.fpts[Math.round(f.fpts.length * 0.42)].best) - 16, 'إذا لم تُصرف حالات', 'pbt', 'c')}</g>
+      ${pill((X(maxI * 0.42)).toFixed(1) * 1, Y(f.fpts[Math.round(f.fpts.length * 0.42)].best) - 16, 'لو لم تُصرف أي حالة', 'pbt', 'c')}
+      ${pill((X(maxI * 0.7)).toFixed(1) * 1, Y(f.fpts[Math.round(f.fpts.length * 0.7)].exp) - 22, 'المتوقع', 'pexp', 'c')}</g>
     <path d="${actArea}" fill="url(#fcActA)" class="fc-acta"/>
     <path d="${smooth(act)}" class="fc-act" pathLength="1" filter="url(#fcGlow)"/>
     <line x1="${nowPt[0].toFixed(1)}" x2="${nowPt[0].toFixed(1)}" y1="${padT - 14}" y2="${baseY}" class="fc-now"/>
@@ -1493,8 +1511,9 @@ function forecastHtml(d) {
   return `<div class="sf-card reveal fc-card" id="fcCard">
     <div class="sf-row2"><div class="sf-t">مسار الصندوق المتوقع</div><span class="sf-pill awaiting">حتى ${escapeHtml(fcNameY(f.end.key))}</span></div>
     <div class="fc-wrap">${svg}<div class="fc-tip" id="fcTip" hidden></div></div>
-    <div class="fc-legend"><span><i class="l-act"></i>الرصيد الفعلي</span><span><i class="l-best"></i>إذا لم تُصرف حالات</span><span><i class="l-worst"></i>إذا صُرفت كل الحالات</span></div>
+    <div class="fc-legend"><span><i class="l-act"></i>الرصيد الفعلي</span><span><i class="l-exp"></i>المتوقع${f.expSameAsWorst ? ' (= الحد الأقصى للحالات)' : ''}</span><span><i class="l-best"></i>لو لم تُصرف أي حالة</span>${f.expSameAsWorst ? '' : '<span><i class="l-worst"></i>لو صُرفت كل الحالات</span>'}</div>
     <div class="fc-lg2"><span><b style="background:#E9A23B"></b>زواج المسعر</span><span><b style="background:#2F8FE0"></b>دية</span><span><b style="background:var(--late)"></b>زواج المطير</span><span><b class="fc-lgok">✓</b>زواج تم صرفه</span></div>
+    <div class="fc-evkey">مواعيد الحالات تقديرية، وعددها حسب معدل السنوات الماضية في حدود اللائحة.</div>
   </div>`;
 }
 
@@ -1526,7 +1545,7 @@ function initForecast_() {
   try { fcLayoutPills_(card.querySelector('.fc-svg')); } catch (e) {}
   const svg = card.querySelector('.fc-svg'), tip = card.querySelector('#fcTip'), wrap = card.querySelector('.fc-wrap');
   const guide = svg.querySelector('.fc-guide'), hb = svg.querySelector('.fc-hb'), hw = svg.querySelector('.fc-hw');
-  const rows = f.pts.map(x => ({ i: x.i, key: x.key, a: x.actual, open: x.opening })).concat(f.fpts.map(x => ({ i: x.i, key: x.key, b: x.best, w: x.worst, ev: x.ev })));
+  const rows = f.pts.map(x => ({ i: x.i, key: x.key, a: x.actual, open: x.opening })).concat(f.fpts.map(x => ({ i: x.i, key: x.key, b: x.best, w: x.worst, e: x.exp, ev: x.expEv })));
   const evName = { mesar: 'زواج المسعر', mutair: 'زواج المطير', diya: 'دية' };
   const show = clientX => {
     const r = svg.getBoundingClientRect(); const vx = (clientX - r.left) / r.width * g.W;
@@ -1539,8 +1558,9 @@ function initForecast_() {
     if (row.a !== undefined) { hb.style.display = ''; hb.setAttribute('cx', x); hb.setAttribute('cy', g.Y(row.a)); hb.setAttribute('class', 'fc-hb a'); hw.style.display = 'none';
       body = `<div class="r"><i class="l-act"></i>الفعلي<b>${fcR(row.a)}</b></div>`; }
     else { hb.style.display = ''; hw.style.display = ''; hb.setAttribute('class', 'fc-hb');
-      hb.setAttribute('cx', x); hb.setAttribute('cy', g.Y(row.b)); hw.setAttribute('cx', x); hw.setAttribute('cy', g.Y(row.w));
-      body = `<div class="r"><i class="l-best"></i>بلا حالات<b>${fcR(row.b)}</b></div><div class="r"><i class="l-worst"></i>مع كل الحالات<b${row.w < FC.reserve ? ' class="bad"' : ''}>${fcR(row.w)}</b></div>`
+      hb.setAttribute('cx', x); hb.setAttribute('cy', g.Y(row.b)); hw.setAttribute('cx', x); hw.setAttribute('cy', g.Y(row.e));
+      body = `<div class="r"><i class="l-exp"></i>المتوقع<b${row.e < FC.reserve ? ' class="bad"' : ''}>${fcR(row.e)}</b></div><div class="r"><i class="l-best"></i>لو لم تُصرف أي حالة<b>${fcR(row.b)}</b></div>`
+        + (f.expSameAsWorst ? '' : `<div class="r"><i class="l-worst"></i>لو صُرفت كل الحالات<b${row.w < FC.reserve ? ' class="bad"' : ''}>${fcR(row.w)}</b></div>`)
         + (row.ev && row.ev.length ? `<div class="e">${row.ev.map(e => evName[e.type] + ' ' + fcR(e.amount)).join(' · ')}</div>` : ''); }
     tip.innerHTML = `<div class="t">${escapeHtml(title)}</div>${body}`; tip.hidden = false;
     const px = x / g.W * r.width, tw = tip.offsetWidth, ww = wrap.clientWidth;
