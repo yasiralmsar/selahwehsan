@@ -714,6 +714,67 @@ footer{text-align:center;color:var(--text-3)!important;font-size:12px;padding:0 
 .bank-card-footer{border-top:1px solid rgba(255,255,255,0.28)!important}
 .bank-card-note{color:rgba(255,255,255,0.92)!important}
 /* ===== مخطط المساهمات والمصروفات ===== */
+/* ===== مسار الصندوق (توقع حتى نهاية السنة المالية التالية) ===== */
+.fc-card{position:relative;overflow:hidden}
+.fc-card::before{content:"";position:absolute;inset:-40% -30% auto auto;width:70%;height:70%;background:radial-gradient(closest-side,rgba(123,92,250,.16),transparent);pointer-events:none}
+.fc-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.fc-kpi{background:var(--surface-2);border-radius:16px;padding:10px 8px;text-align:center;box-shadow:inset 2px 2px 6px var(--sh-dk),inset -2px -2px 6px var(--sh-lt)}
+.fc-kpi .sf-mu{display:block;font-size:10.5px}
+.fc-kpi b{display:block;font-size:16px;font-weight:600;margin-top:4px;color:var(--text-1);font-variant-numeric:tabular-nums}
+.fc-kpi b.c-best{color:var(--awaiting)}.fc-kpi b.c-worst{color:var(--pending)}.fc-kpi b.c-bad{color:var(--late)}
+.fc-wrap{position:relative;margin:14px -6px 0;touch-action:pan-y}
+.fc-svg{width:100%;height:auto;display:block;overflow:visible;font-family:inherit}
+.fc-grid{stroke:var(--text-3);stroke-opacity:.16;stroke-width:1}
+.fc-zero{stroke:var(--late);stroke-opacity:.5;stroke-width:1}
+.fc-ax{fill:var(--text-3);font-size:9.5px}
+.fc-res{stroke:var(--late);stroke-width:1.3;stroke-dasharray:5 4;opacity:.85}
+.fc-resz{fill:var(--late);opacity:.05}
+.fc-resl{fill:var(--late);font-size:8.6px;font-weight:600;opacity:.9}
+.fc-act{fill:none;stroke:url(#fcAct);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+.fc-acta{opacity:0}
+.fc-best{fill:none;stroke:var(--awaiting);stroke-width:2.2;stroke-dasharray:6 5;stroke-linecap:round}
+.fc-worst{fill:none;stroke:#E9A23B;stroke-width:2.2;stroke-dasharray:6 5;stroke-linecap:round}
+.fc-fore{opacity:0}
+.fc-ev circle{fill:var(--surface);stroke:#E9A23B;stroke-width:1.6}
+.fc-ev text{fill:#C47F12;font-size:8.5px;font-weight:700}
+.fc-now{stroke:var(--text-2);stroke-opacity:.35;stroke-width:1;stroke-dasharray:2 3}
+.fc-nowp rect{fill:var(--text-1)}.fc-nowp text{fill:var(--surface);font-size:9px;font-weight:600}
+.fc-dot{fill:#fff;stroke:#6A4DF4;stroke-width:3}
+.fc-pulse{fill:#7B5CFA;opacity:.25;transform-box:fill-box;transform-origin:center;animation:fcPulse 2.2s ease-out infinite}
+@keyframes fcPulse{0%{transform:scale(.6);opacity:.45}100%{transform:scale(2);opacity:0}}
+.fc-guide{stroke:var(--text-2);stroke-opacity:.45;stroke-width:1}
+.fc-hb{fill:var(--surface);stroke:var(--awaiting);stroke-width:2.5}.fc-hb.a{stroke:#6A4DF4}
+.fc-hw{fill:var(--surface);stroke:#E9A23B;stroke-width:2.5}
+.fc-tip{position:absolute;top:-6px;min-width:150px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--border);border-radius:14px;padding:8px 10px;box-shadow:0 10px 26px var(--sh-dk);font-size:11.5px;color:var(--text-1);pointer-events:none;z-index:2}
+.fc-tip .t{font-weight:600;margin-bottom:4px;font-size:11.5px}
+.fc-tip .r{display:flex;align-items:center;gap:6px;margin-top:3px;color:var(--text-2)}
+.fc-tip .r b{margin-inline-start:auto;color:var(--text-1);font-weight:600;font-variant-numeric:tabular-nums}.fc-tip .r b.bad{color:var(--late)}
+.fc-tip .e{margin-top:5px;padding-top:5px;border-top:1px solid var(--border);color:#C47F12;font-weight:600;font-size:11px}
+.fc-pl rect{stroke-width:1}.fc-pl text{font-size:8.6px;font-weight:600}
+.fc-pl.pb rect{fill:var(--awaiting-dim);stroke:var(--awaiting)}.fc-pl.pb text{fill:var(--awaiting)}
+.fc-pl.pbt rect{fill:var(--surface);stroke:var(--awaiting);stroke-opacity:.5}.fc-pl.pbt text{fill:var(--awaiting)}
+.fc-pl.pw rect{fill:var(--pending-dim);stroke:#E9A23B}.fc-pl.pw text{fill:#B8700A}
+.fc-pl.pr rect,.fc-pl.pm rect{fill:var(--late-dim);stroke:var(--late)}.fc-pl.pr text,.fc-pl.pm text{fill:var(--late)}
+.fc-pl.pres rect{fill:var(--surface);stroke:var(--late);stroke-opacity:.45}.fc-pl.pres text{fill:var(--late)}
+[data-theme="dark"] .fc-pl:not(.pn) rect{fill:var(--surface)}
+.fc-pl.pn rect{fill:var(--text-1);stroke:none}.fc-pl.pn text{fill:var(--surface)}
+.fc-pl.pa rect{fill:var(--surface);stroke:#6A4DF4;stroke-opacity:.5}.fc-pl.pa text{fill:#6A4DF4}
+.fc-evd{fill:var(--surface);stroke:#E9A23B;stroke-width:2.2}.fc-evd.m{stroke:var(--late)}
+.fc-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:11.5px;color:var(--text-2)}
+.fc-legend span,.fc-tip .r{white-space:nowrap}
+.fc-legend i,.fc-tip i{display:inline-block;width:16px;height:0;vertical-align:middle;margin-inline-end:5px;border-top:3px solid}
+i.l-act{border-color:#6A4DF4!important;border-radius:2px}i.l-best{border-top:2.5px dashed var(--awaiting)!important}i.l-worst{border-top:2.5px dashed #E9A23B!important}i.l-res{border-top:2px dashed var(--late)!important}
+.fc-evkey{font-size:10.5px;color:var(--text-3);margin-top:6px}
+.fc-notes{margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}
+.fc-note{display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-size:12.5px;line-height:1.75;color:var(--text-1)}
+.fc-note .tl{width:30px;height:30px;border-radius:10px}.fc-note .tl svg{width:16px;height:16px}
+.fc-foot{margin-top:14px;font-size:10.5px;color:var(--text-3);line-height:1.7}
+.reveal.in .fc-act{animation:fcDraw 1.5s cubic-bezier(.65,0,.35,1) .15s forwards}
+.reveal.in .fc-acta{animation:fcFade .8s ease 1.1s forwards}
+.reveal.in .fc-fore{animation:fcFade .9s ease 1.3s forwards}
+@keyframes fcDraw{to{stroke-dashoffset:0}}
+@keyframes fcFade{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.fc-act{stroke-dashoffset:0}.fc-acta,.fc-fore{opacity:1}.reveal.in .fc-act,.reveal.in .fc-acta,.reveal.in .fc-fore{animation:none}.fc-pulse{animation:none}}
 .sf-bars{display:flex;justify-content:space-between;align-items:flex-end;height:166px;margin-top:14px}
 .sf-bar{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;flex:1}
 .sf-bar .b{width:34px;border-radius:12px 12px 8px 8px;background:linear-gradient(180deg,#8B6CFF,#4F5BE8)}
@@ -1172,6 +1233,294 @@ function contribChartHtml(list, completion) {
     return `<div class="sf-bar${cur ? ' cur' : ''}" title="${escapeHtml(x.label)}: ${fmt(amt)} (${Number(x.count) || 0})"><span class="v">${amt === 0 ? '0' : (amt / 1000).toFixed(1)}</span><div class="b" style="height:${h}px"></div><span class="m">${escapeHtml(x.label)}</span></div>`;
   }).join('');
   return `<div class="sf-card reveal"><div class="sf-row2"><div class="sf-t">المساهمات حسب الشهر المالي</div><span class="sf-mu">ألف ريال</span></div><div class="sf-bars">${bars}</div>${lastIncomplete ? '<div class="sf-mu" style="margin-top:10px;font-size:11.5px">العمود المتقطع شهر مالي لم يكتمل تحصيله بعد.</div>' : ''}</div>`;
+}
+
+/* ===== مسار الصندوق: توقع حتى نهاية السنة المالية التالية وفق اللائحة (يتحدّث تلقائيًا من البيانات الحية) =====
+ * كل الأرقام تُحسب من بيانات الموقع وقت العرض: الرصيد، عدد الأعضاء، قيمة الاشتراك،
+ * نسبة التحصيل الفعلية، والحالات المصروفة في السنة المالية (من وصف المصروفات).
+ * الثوابت أدناه منقولة من اللائحة المالية؛ عدّلها هنا فقط إن عُدّلت اللائحة. */
+const FC = {
+  fiscalStartKey: '2026-10',   // بداية السنة المالية الأولى (أول دورة بعد إقرار اللائحة: 24 أكتوبر 2026)
+  openingBalance: 8208,        // الرصيد الافتتاحي المعتمد للسنة المالية (24 أكتوبر 2026)
+  reserve: 10000,              // المادة السابعة: الحد الأدنى للاحتياطي
+  mesarPerMember: 200,         // المادة الرابعة: زواج المسعر، عن كل عضو
+  mesarMax: 4,                 // المادة الرابعة: 4 حالات في السنة المالية
+  mutairPerMember: 1000,       // المادة الثالثة: زواج المطير، عن كل عضو
+  mutairMax: 1,                // المادة الثالثة: حالة واحدة في السنة المالية
+  mutairDelayYears: 1,         // المادة الثالثة: يبدأ بعد سنة من بداية السنة المالية الأولى
+  diya: 5000,                  // المادة الخامسة: مبلغ ثابت
+  diyaMax: 1,                  // المادة الخامسة: حالة واحدة في السنة المالية
+  // مدى التوقع: حتى نهاية السنة المالية التالية للسنة الجارية (فتظهر إيراداتها وحالاتها كاملة)
+  defaultSub: 150              // المادة الثانية (احتياط إن لم تصل قيمة الاشتراك من الخادم)
+};
+
+function fcKeyAdd(key, n) { const p = String(key).split('-').map(Number); const t = p[0] * 12 + (p[1] - 1) + n; return Math.floor(t / 12) + '-' + String(t % 12 + 1).padStart(2, '0'); }
+function fcKeyDiff(a, b) { const pa = a.split('-').map(Number), pb = b.split('-').map(Number); return (pb[0] - pa[0]) * 12 + (pb[1] - pa[1]); }
+function fcKeyOfDate(str) { const p = String(str || '').split(/[\/\-]/).map(Number); if (p.length < 3 || !p[0]) return null; let y = p[0], m = p[1]; if (p[2] < 24) { m--; if (m < 1) { m = 12; y--; } } return y + '-' + String(m).padStart(2, '0'); }
+function fcName(key) { return MONTHS_AR[Number(key.split('-')[1]) - 1]; }
+function fcNameY(key) { return fcName(key) + ' ' + key.split('-')[0]; }
+function fcK(v) { const a = Math.abs(v); return (v < 0 ? '−' : '') + (a >= 1000 ? (Math.round(a / 100) / 10).toLocaleString('en-US') + ' ألف' : Math.round(a).toLocaleString('en-US')); }
+function fcR(v) { return (v < 0 ? '−' : '') + Math.round(Math.abs(v)).toLocaleString('en-US'); }
+
+/** تصنيف مصروف دعم من وصفه: زواج + «المسعر» = المسعر (عدد الحالات = مرات ذكر «المسعر»)،
+ *  زواج بلا «المسعر» = المطير، «دية/ديات» = دية. */
+function fcClassify(desc) {
+  const t = String(desc || '').replace(/\s+/g, ' ');
+  if (/زواج/.test(t)) {
+    const n = (t.match(/المسعر/g) || []).length;
+    return n > 0 ? { mesar: n } : { mutair: 1 };
+  }
+  if (/دي(ة|ه|ات)/.test(t)) return { diya: 1 };
+  return null;
+}
+
+function buildForecast(d) {
+  const comp = Array.isArray(d.monthlyCompletion) ? d.monthlyCompletion : [];
+  const contrib = Array.isArray(d.monthlyContributions) ? d.monthlyContributions : [];
+  if (!comp.length || !contrib.length || typeof d.balance !== 'number') return null;
+  const cur = comp[comp.length - 1].monthKey;
+  const B = d.balance;
+  const members = Array.isArray(d.members) ? d.members : [];
+  const memberCount = members.length;
+  const payers = members.filter(m => m.status !== 'pending').length;
+  const sub = Number(d.subscriptionAmount) || FC.defaultSub;
+  // نسبة التحصيل: متوسط آخر 3 أشهر مكتملة المدة (المغطّى ÷ المطلوب)
+  const done = comp.slice(0, -1).filter(m => Number(m.required) > 0).slice(-3);
+  let rate = done.length ? done.reduce((a, m) => a + Math.min(1, Number(m.covered) / Number(m.required)), 0) / done.length : 1;
+  rate = Math.max(0.5, Math.min(1, rate));
+  const monthly = Math.round(payers * sub * rate);
+
+  // المساهمات والمصروفات لكل شهر مالي
+  const C = {}; contrib.forEach(x => { C[x.monthKey] = Number(x.amount) || 0; });
+  const X = {}, used = {}; // used[fy] = {mesar, mutair, diya}
+  const fyOf = k => Math.floor(fcKeyDiff(FC.fiscalStartKey, k) / 12);
+  (Array.isArray(d.expensesList) ? d.expensesList : []).forEach(e => {
+    const k = fcKeyOfDate(e.date); if (!k) return;
+    X[k] = (X[k] || 0) + (Number(e.amount) || 0);
+    if (fcKeyDiff(FC.fiscalStartKey, k) < 0) return;
+    const c = fcClassify(e.description); if (!c) return;
+    const fy = fyOf(k); used[fy] = used[fy] || { mesar: 0, mutair: 0, diya: 0 };
+    Object.keys(c).forEach(t => { used[fy][t] += c[t]; });
+  });
+
+  // المسار الفعلي: من بداية السنة المالية (أو أقدم شهر متاح) حتى اليوم، محسوبًا رجوعًا من الرصيد الحالي
+  // نقطة البداية دائمًا = الرصيد الافتتاحي المعتمد (FC.openingBalance) في بداية السنة المالية،
+  // ثم نهاية كل شهر مالي متاح في بيانات المساهمات (يُحسب رجوعًا من الرصيد الحالي).
+  const oldest = contrib[0].monthKey;
+  const openKey = fcKeyAdd(FC.fiscalStartKey, -1);
+  const firstKey = fcKeyDiff(FC.fiscalStartKey, oldest) > 0 ? oldest : FC.fiscalStartKey;
+  const endBal = k => { let v = B; for (let j = fcKeyAdd(k, 1); fcKeyDiff(j, cur) >= 0; j = fcKeyAdd(j, 1)) v += (X[j] || 0) - (C[j] || 0); return v; };
+  const pts = [{ i: 0, key: openKey, actual: FC.openingBalance, opening: true }];
+  for (let k = firstKey; fcKeyDiff(k, cur) > 0; k = fcKeyAdd(k, 1)) pts.push({ i: fcKeyDiff(openKey, k), key: k, actual: endBal(k), opening: false });
+  const p = cur.split('-').map(Number);
+  const cs = new Date(p[0], p[1] - 1, 24), ce = new Date(p[0], p[1], 24);
+  const frac = Math.max(0.03, Math.min(0.97, (Date.now() - cs) / (ce - cs)));
+  const nowI = fcKeyDiff(openKey, cur) - 1 + frac;
+
+  // جدولة الحالات (أسوأ حال): المتبقي من السنة الجارية يُوزَّع على أشهرها، وكل سنة لاحقة كاملة
+  const events = {}; // key -> [{type, amount}]
+  const addEv = (k, type, amount) => { (events[k] = events[k] || []).push({ type: type, amount: amount }); };
+  const curFy0 = fyOf(cur);
+  const lastKey = fcKeyAdd(FC.fiscalStartKey, (curFy0 + 2) * 12 - 1);   // آخر شهر في السنة المالية التالية
+  const horizon = fcKeyDiff(cur, lastKey);
+  const mesarCost = FC.mesarPerMember * memberCount, mutairCost = FC.mutairPerMember * memberCount;
+  const spread = (keys, n) => { const out = []; for (let i = 0; i < n && keys.length; i++) out.push(keys[Math.min(keys.length - 1, Math.floor((i + 0.5) * keys.length / n))]); return out; };
+  const curFy = fyOf(cur);
+  let remain = null;
+  for (let fy = curFy; ; fy++) {
+    const fyStart = fcKeyAdd(FC.fiscalStartKey, fy * 12);
+    if (fcKeyDiff(fyStart, lastKey) < 0) break;
+    const from = fy === curFy ? fcKeyAdd(cur, 1) : fyStart;
+    const months = []; for (let k = from; fcKeyDiff(k, fcKeyAdd(fyStart, 11)) >= 0; k = fcKeyAdd(k, 1)) months.push(k);
+    const u = used[fy] || { mesar: 0, mutair: 0, diya: 0 };
+    const rM = Math.max(0, FC.mesarMax - u.mesar), rD = Math.max(0, FC.diyaMax - u.diya);
+    const mutairOn = fy >= FC.mutairDelayYears, rT = mutairOn ? Math.max(0, FC.mutairMax - u.mutair) : 0;
+    if (fy === curFy) remain = { mesar: rM, diya: rD, mutair: rT, fyEnd: fcKeyAdd(fyStart, 11) };
+    if (!months.length) continue;
+    // زواج المطير في منتصف سنته المالية (لا في أولها) حتى تكون نصف إيرادات تلك السنة قد دخلت
+    if (rT) addEv(months[Math.min(months.length - 1, Math.floor(months.length / 2))], 'mutair', mutairCost);
+    spread(months, rM).forEach(k => addEv(k, 'mesar', mesarCost));
+    if (rD) addEv(months[Math.min(months.length - 1, Math.floor(months.length * 0.75))], 'diya', FC.diya);
+  }
+  const mutairStart = fcKeyAdd(FC.fiscalStartKey, FC.mutairDelayYears * 12);
+
+  // التوقع من نهاية الشهر الجاري
+  const curEndBase = B + Math.max(0, monthly - (C[cur] || 0)) - 0;
+  let best = curEndBase, worst = curEndBase - (events[cur] || []).reduce((a, e) => a + e.amount, 0);
+  const fpts = [{ i: fcKeyDiff(openKey, cur), key: cur, best: best, worst: worst, ev: events[cur] || [] }];
+  for (let n = 1; n <= horizon; n++) {
+    const k = fcKeyAdd(cur, n), ev = events[k] || [];
+    best += monthly; worst += monthly - ev.reduce((a, e) => a + e.amount, 0);
+    fpts.push({ i: fcKeyDiff(openKey, k), key: k, best: best, worst: worst, ev: ev });
+  }
+
+  // الصعوبات والملاحظات (تتغير تلقائيًا حسب الأرقام)
+  const notes = [];
+  const end = fpts[fpts.length - 1];
+  const late = Array.isArray(d.lateMembers) ? d.lateMembers.length : 0;
+  if (B < FC.reserve) {
+    const reach = fpts.find(x => x.best >= FC.reserve);
+    notes.push({ tone: 'late', text: 'الرصيد الحالي أقل من الاحتياطي (' + fcR(FC.reserve) + ') بـ ' + fcR(FC.reserve - B) + ' ريال' + (reach ? '، ويتجاوزه نهاية شهر ' + fcNameY(reach.key) + ' إن لم تُصرف حالات.' : '.') });
+  } else {
+    notes.push({ tone: 'ok', text: 'المتاح فوق الاحتياطي الآن ' + fcR(B - FC.reserve) + ' ريال، وهو أقصى ما يُصرف دون المساس بالاحتياطي (المادة السابعة).' });
+  }
+  const below = fpts.find(x => x.worst < FC.reserve && x.ev.length);
+  const minW = fpts.reduce((a, x) => x.worst < a.worst ? x : a, fpts[0]);
+  if (minW.worst < 0) notes.push({ tone: 'late', text: 'لو صُرفت كل الحالات المسموحة يقع الصندوق في عجز يصل ' + fcR(-minW.worst) + ' ريال نهاية شهر ' + fcNameY(minW.key) + ' — لن يمكن صرفها كلها بالدخل الحالي.' });
+  else if (below) notes.push({ tone: 'pending', text: 'لو صُرفت الحالات المتبقية في مواعيدها، ينزل الرصيد تحت الاحتياطي نهاية شهر ' + fcNameY(below.key) + '، فيحق للإدارة تأجيل الصرف (المادة السابعة).' });
+  if (fcKeyDiff(cur, mutairStart) > 0 && fcKeyDiff(mutairStart, lastKey) >= 0) {
+    // الرصيد المتاح قبل صرف حالة المطير مباشرة: بلا حالات أخرى، ومع صرف بقية حالات السنة قبله
+    const at = fpts.find(x => x.key === mutairStart) || end;
+    const before = { best: at.best, worst: at.worst + (at.ev || []).filter(e => e.type === 'mutair').reduce((a, e) => a + e.amount, 0) };
+    const gapW = mutairCost + FC.reserve - before.worst, gapB = mutairCost + FC.reserve - before.best;
+    notes.push({ tone: gapB > 0 ? 'late' : (gapW > 0 ? 'pending' : 'ok'), text: 'يبدأ دعم زواج المطير في ' + fcNameY(mutairStart) + ' بمبلغ ' + fcR(mutairCost) + ' ريال للحالة. الرصيد المتوقع قبله ' + fcR(before.best) + ' ريال إن لم تُصرف حالات أخرى'
+      + (before.worst !== before.best ? '، و' + fcR(before.worst) + ' ريال إن صُرفت بقية حالات السنة' : '')
+      + (gapB > 0 ? '؛ فلا يكفي لصرفه مع بقاء الاحتياطي في الحالتين، ويلزم ' + fcR(gapB) + ' ريال إضافية على الأقل.'
+        : gapW > 0 ? '؛ فيكفي في الأولى فقط، وفي الثانية ينقص ' + fcR(gapW) + ' ريال عن صرفه مع بقاء الاحتياطي.' : '؛ فيكفي لصرفه مع بقاء الاحتياطي.') });
+  }
+  if (remain) {
+    const parts = [];
+    if (remain.mesar) parts.push(remain.mesar + (remain.mesar === 1 ? ' حالة' : ' حالات') + ' زواج من المسعر (' + fcR(mesarCost) + ' للحالة)');
+    if (remain.diya) parts.push('دية واحدة (' + fcR(FC.diya) + ')');
+    if (remain.mutair) parts.push('زواج من المطير (' + fcR(mutairCost) + ')');
+    notes.push({ tone: 'info', text: (parts.length ? 'المتبقي من حالات السنة المالية حتى ' + fcNameY(remain.fyEnd) + ': ' + parts.join('، ') + '.' : 'استُنفدت حالات الدعم لهذه السنة المالية حتى ' + fcNameY(remain.fyEnd) + '.') });
+  }
+  if (monthly > 0) notes.push({ tone: 'info', text: 'الدخل المتوقع شهريًا ' + fcR(monthly) + ' ريال، أي أن حالة زواج من المسعر تحتاج قرابة ' + Math.max(1, Math.round(mesarCost / monthly * 10) / 10).toLocaleString('en-US') + ' شهر من الاشتراكات لتعويضها.' });
+  if (late > 0) notes.push({ tone: 'late', text: 'يوجد ' + late + (late === 1 ? ' عضو متأخر' : late <= 10 ? ' أعضاء متأخرين' : ' عضوًا متأخرًا') + '، ولا يُصرف أي دعم حتى يسدد الجميع (المادة التاسعة).' });
+
+  return { pts: pts, fpts: fpts, nowI: nowI, B: B, cur: cur, end: end, monthly: monthly, payers: payers, sub: sub, rate: rate,
+    memberCount: memberCount, notes: notes, openKey: openKey, opening: true };
+}
+
+function forecastHtml(d) {
+  let f; try { f = buildForecast(d); } catch (e) { f = null; }
+  if (!f) return '';
+  window.__fc = f;
+  const W = 360, H = 300, padL = 50, padR = 16, padT = 44, padB = 28;
+  const maxI = f.fpts[f.fpts.length - 1].i;
+  const X = i => W - padR - (i / maxI) * (W - padL - padR);   // RTL: الأقدم يمينًا
+  const vals = f.pts.map(x => x.actual).concat(f.fpts.map(x => x.best), f.fpts.map(x => x.worst), [FC.reserve, f.B, 0]);
+  const lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals) * 1.06;
+  const Y = v => padT + (hi - v) / (hi - lo) * (H - padT - padB);
+  const P = arr => arr.map((q, k) => (k ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' ');
+  const smooth = arr => { if (arr.length < 3) return P(arr); let s = 'M' + arr[0][0].toFixed(1) + ' ' + arr[0][1].toFixed(1);
+    for (let k = 1; k < arr.length; k++) { const a = arr[k - 1], b = arr[k], mx = (a[0] + b[0]) / 2; s += ' C' + mx.toFixed(1) + ' ' + a[1].toFixed(1) + ' ' + mx.toFixed(1) + ' ' + b[1].toFixed(1) + ' ' + b[0].toFixed(1) + ' ' + b[1].toFixed(1); } return s; };
+  const nowPt = [X(f.nowI), Y(f.B)];
+  const act = f.pts.map(x => [X(x.i), Y(x.actual)]).concat([nowPt]);
+  const bestA = [nowPt].concat(f.fpts.map(x => [X(x.i), Y(x.best)]));
+  const worstA = [nowPt].concat(f.fpts.map(x => [X(x.i), Y(x.worst)]));
+  const band = P(bestA) + ' ' + P(worstA.slice().reverse()).replace(/^M/, 'L') + ' Z';
+  const baseY = H - padB;
+  const actArea = smooth(act) + ' L' + nowPt[0].toFixed(1) + ' ' + baseY + ' L' + act[0][0].toFixed(1) + ' ' + baseY + ' Z';
+  const k1 = v => fcK(v).replace(' ألف', 'k').replace('k', ' ألف');
+  // وسم نصي داخل الرسم (حبة صغيرة ملونة)
+  const pill = (x, y, txt, cls, anchor, alt) => { const w = txt.length * 5.1 + 12, x0 = anchor === 'r' ? x - w : anchor === 'l' ? x : x - w / 2;
+    return `<g class="fc-pl ${cls}" data-x="${(+x).toFixed(1)}" data-y="${(+y).toFixed(1)}" data-a="${anchor}"${alt !== undefined ? ` data-alt="${(+alt).toFixed(1)}"` : ''}><rect x="${x0.toFixed(1)}" y="${(y - 9).toFixed(1)}" width="${w.toFixed(1)}" height="17" rx="8.5"/><text x="${(x0 + w / 2).toFixed(1)}" y="${(y + 3.3).toFixed(1)}" text-anchor="middle">${txt}</text></g>`; };
+  // شبكة خفيفة بلا أرقام: القيم مكتوبة على الرسم نفسه
+  let grid = ''; for (let k = 0; k <= 4; k++) { const y = padT + k * (baseY - padT) / 4; grid += `<line x1="${padL}" x2="${W - padR}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" class="fc-grid"/>`; }
+  // أشهر المحور
+  const all = f.pts.map(x => ({ i: x.i, key: x.key, open: x.opening })).concat(f.fpts.map(x => ({ i: x.i, key: x.key })));
+  const every = Math.max(1, Math.ceil(all.length / 5));
+  const xl = all.map((x, k) => (k === 0 || (k % every === 0 && k > 1) || k === all.length - 1) ? `<text x="${X(x.i).toFixed(1)}" y="${H - 8}" class="fc-ax" text-anchor="${k === 0 ? 'start' : 'middle'}" ${k === 0 ? `dx="8"` : ''}>${x.open && f.opening ? 'الافتتاح' : fcName(x.open ? fcKeyAdd(x.key, 1) : x.key)}</text>` : '').join('');
+  // أحداث الصرف المفترضة: نقطة + عبارة قصيرة
+  const mutairCost = FC.mutairPerMember * f.memberCount;
+  const evTxt = ev => { const t = ev.map(e => e.type); const m = t.filter(x => x === 'mesar').length;
+    if (t.indexOf('mutair') >= 0) return 'زواج المطير ' + k1(mutairCost);
+    return (m ? 'زواج' + (m > 1 ? ' ×' + m : '') : '') + (t.indexOf('diya') >= 0 ? (m ? ' + ' : '') + 'دية' : ''); };
+  const evs = f.fpts.filter(x => x.ev.length).map(x => { const px = X(x.i), py = Y(x.worst), mut = x.ev.some(e => e.type === 'mutair');
+    const below = py < baseY - 40; const ly = below ? py + 20 : py - 18, alt = below ? py - 18 : null;
+    return `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4" class="fc-evd${mut ? ' m' : ''}"/>` + pill(px, ly, evTxt(x.ev), (mut ? 'pm fc-p1' : 'pw') + ' fc-evl', px < padL + 40 ? 'l' : (px > W - padR - 40 ? 'r' : 'c'), alt === null ? undefined : alt); }).join('');
+  const resY = Y(FC.reserve);
+  const lastI = maxI, eb = f.end.best, ew = f.end.worst;
+  const ends = pill(X(lastI) - 4, Y(eb), k1(eb), 'pb', 'r') + pill(X(lastI) - 4, Math.max(Y(ew), Y(eb) + 22), k1(ew), ew < FC.reserve ? 'pr' : 'pw', 'r');
+  const opening = '';
+  const svg = `<svg class="fc-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="مسار رصيد الصندوق المتوقع حتى نهاية السنة المالية التالية">
+    <defs>
+      <linearGradient id="fcAct" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#4C6FFF"/><stop offset="1" stop-color="#8B6CFF"/></linearGradient>
+      <linearGradient id="fcActA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7B5CFA" stop-opacity=".28"/><stop offset="1" stop-color="#7B5CFA" stop-opacity="0"/></linearGradient>
+      <linearGradient id="fcBand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7B5CFA" stop-opacity=".20"/><stop offset="1" stop-color="#E9A23B" stop-opacity=".12"/></linearGradient>
+      <filter id="fcGlow" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+    ${grid}
+    <rect x="${padL}" y="${resY.toFixed(1)}" width="${W - padL - padR}" height="${Math.max(0, baseY - resY).toFixed(1)}" class="fc-resz"/>
+    <line x1="${padL}" x2="${W - padR}" y1="${resY.toFixed(1)}" y2="${resY.toFixed(1)}" class="fc-res"/>
+    ${pill(X(maxI * 0.5), Math.min(baseY - 10, resY + 14), 'الحد الأدنى للاحتياطي ' + k1(FC.reserve), 'pres fc-p1', 'c', resY - 14)}
+    <g class="fc-fore"><path d="${band}" fill="url(#fcBand)"/>
+      <path d="${smooth(bestA)}" class="fc-best"/><path d="${smooth(worstA)}" class="fc-worst"/>
+      ${evs}${ends}
+      ${pill((X(maxI * 0.42)).toFixed(1) * 1, Y(f.fpts[Math.round(f.fpts.length * 0.42)].best) - 16, 'إذا لم تُصرف حالات', 'pbt', 'c')}</g>
+    <path d="${actArea}" fill="url(#fcActA)" class="fc-acta"/>
+    <path d="${smooth(act)}" class="fc-act" pathLength="1" filter="url(#fcGlow)"/>
+    <line x1="${nowPt[0].toFixed(1)}" x2="${nowPt[0].toFixed(1)}" y1="${padT - 14}" y2="${baseY}" class="fc-now"/>
+    ${pill(nowPt[0], padT - 24, 'اليوم ' + k1(f.B), 'pn', 'c')}
+    ${opening}
+    <circle cx="${nowPt[0].toFixed(1)}" cy="${nowPt[1].toFixed(1)}" r="9" class="fc-pulse"/><circle cx="${nowPt[0].toFixed(1)}" cy="${nowPt[1].toFixed(1)}" r="4.5" class="fc-dot"/>
+    ${xl}
+    <line class="fc-guide" x1="0" x2="0" y1="${padT}" y2="${baseY}" style="display:none"/>
+    <circle class="fc-hb" r="4.5" style="display:none"/><circle class="fc-hw" r="4.5" style="display:none"/>
+    <rect x="${padL}" y="0" width="${W - padL - padR}" height="${H}" fill="transparent" class="fc-hit"/>
+  </svg>`;
+  window.__fcGeo = { X: X, Y: Y, W: W, maxI: maxI, padL: padL, padR: padR };
+  return `<div class="sf-card reveal fc-card" id="fcCard">
+    <div class="sf-row2"><div class="sf-t">مسار الصندوق المتوقع</div><span class="sf-pill awaiting">حتى ${escapeHtml(fcNameY(f.end.key))}</span></div>
+    <div class="fc-wrap">${svg}<div class="fc-tip" id="fcTip" hidden></div></div>
+    <div class="fc-legend"><span><i class="l-act"></i>الرصيد الفعلي</span><span><i class="l-best"></i>إذا لم تُصرف حالات</span><span><i class="l-worst"></i>إذا صُرفت كل الحالات</span></div>
+  </div>`;
+}
+
+function fcLayoutPills_(svg) {
+  // 1) مقاس كل حبة على نصها الفعلي  2) أي حبة حدث تتصادم مع ما قبلها تنتقل للجهة الأخرى من نقطتها، وإلا تُخفى
+  const placed = [];
+  const box = (g) => { const r = g.querySelector('rect'); return { x: +r.getAttribute('x'), y: +r.getAttribute('y'), w: +r.getAttribute('width'), h: +r.getAttribute('height') }; };
+  const hit = (a, b) => a.x < b.x + b.w + 3 && b.x < a.x + a.w + 3 && a.y < b.y + b.h + 2 && b.y < a.y + a.h + 2;
+  const put = (g, y) => { const r = g.querySelector('rect'), t = g.querySelector('text');
+    let tw = 40; try { tw = t.getBBox().width; } catch (e) {}
+    const w = tw + 14, x = +g.dataset.x, a = g.dataset.a, x0 = a === 'r' ? x - w : a === 'l' ? x : x - w / 2;
+    r.setAttribute('x', x0.toFixed(1)); r.setAttribute('y', (y - 9).toFixed(1)); r.setAttribute('width', w.toFixed(1));
+    t.setAttribute('x', (x0 + w / 2).toFixed(1)); t.setAttribute('y', (y + 3.3).toFixed(1)); };
+  const pills = Array.from(svg.querySelectorAll('.fc-pl'));
+  const rank = g => g.classList.contains('fc-evl') ? (g.classList.contains('fc-p1') ? 2 : 3) : (g.classList.contains('fc-p1') ? 1 : 0);
+  pills.slice().sort((a, b) => rank(a) - rank(b)).forEach(g => {
+    put(g, +g.dataset.y); let b = box(g);
+    if (placed.some(p => hit(p, b)) && g.dataset.alt) { put(g, +g.dataset.alt); b = box(g); }
+    // المهم (المطير والاحتياطي): يُدفع رأسيًا حتى يجد مكانًا بدل أن يختفي
+    for (let k = 1; k <= 6 && placed.some(p => hit(p, b)) && g.classList.contains('fc-p1'); k++) { put(g, +g.dataset.y - k * 19); b = box(g); }
+    if (placed.some(p => hit(p, b)) && g.classList.contains('fc-evl')) { g.style.display = 'none'; return; }
+    placed.push(b);
+  });
+}
+
+function initForecast_() {
+  const card = document.getElementById('fcCard'); const f = window.__fc, g = window.__fcGeo;
+  if (!card || !f || !g) return;
+  try { fcLayoutPills_(card.querySelector('.fc-svg')); } catch (e) {}
+  const svg = card.querySelector('.fc-svg'), tip = card.querySelector('#fcTip'), wrap = card.querySelector('.fc-wrap');
+  const guide = svg.querySelector('.fc-guide'), hb = svg.querySelector('.fc-hb'), hw = svg.querySelector('.fc-hw');
+  const rows = f.pts.map(x => ({ i: x.i, key: x.key, a: x.actual, open: x.opening })).concat(f.fpts.map(x => ({ i: x.i, key: x.key, b: x.best, w: x.worst, ev: x.ev })));
+  const evName = { mesar: 'زواج المسعر', mutair: 'زواج المطير', diya: 'دية' };
+  const show = clientX => {
+    const r = svg.getBoundingClientRect(); const vx = (clientX - r.left) / r.width * g.W;
+    const i = (g.W - g.padR - vx) / (g.W - g.padL - g.padR) * g.maxI;
+    const row = rows.reduce((a, x) => Math.abs(x.i - i) < Math.abs(a.i - i) ? x : a, rows[0]);
+    const x = g.X(row.i);
+    guide.setAttribute('x1', x); guide.setAttribute('x2', x); guide.style.display = '';
+    const title = row.open && f.opening ? 'الرصيد الافتتاحي للسنة المالية' : 'نهاية شهر ' + fcNameY(row.key) + ' المالي';
+    let body;
+    if (row.a !== undefined) { hb.style.display = ''; hb.setAttribute('cx', x); hb.setAttribute('cy', g.Y(row.a)); hb.setAttribute('class', 'fc-hb a'); hw.style.display = 'none';
+      body = `<div class="r"><i class="l-act"></i>الفعلي<b>${fcR(row.a)}</b></div>`; }
+    else { hb.style.display = ''; hw.style.display = ''; hb.setAttribute('class', 'fc-hb');
+      hb.setAttribute('cx', x); hb.setAttribute('cy', g.Y(row.b)); hw.setAttribute('cx', x); hw.setAttribute('cy', g.Y(row.w));
+      body = `<div class="r"><i class="l-best"></i>بلا حالات<b>${fcR(row.b)}</b></div><div class="r"><i class="l-worst"></i>مع كل الحالات<b${row.w < FC.reserve ? ' class="bad"' : ''}>${fcR(row.w)}</b></div>`
+        + (row.ev && row.ev.length ? `<div class="e">${row.ev.map(e => evName[e.type] + ' ' + fcR(e.amount)).join(' · ')}</div>` : ''); }
+    tip.innerHTML = `<div class="t">${escapeHtml(title)}</div>${body}`; tip.hidden = false;
+    const px = x / g.W * r.width, tw = tip.offsetWidth, ww = wrap.clientWidth;
+    tip.style.left = Math.max(4, Math.min(ww - tw - 4, px - tw / 2)) + 'px';
+  };
+  const hide = () => { tip.hidden = true; guide.style.display = 'none'; hb.style.display = 'none'; hw.style.display = 'none'; };
+  svg.addEventListener('pointermove', e => show(e.clientX));
+  svg.addEventListener('pointerdown', e => show(e.clientX));
+  svg.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hide(); });
+  document.addEventListener('pointerdown', e => { if (!card.contains(e.target)) hide(); }, { passive: true });
 }
 
 /* ===== التقرير الشهري (قابل للمشاركة): إيرادات الشهر الحالي + مصروفاته إن وُجدت + المتأخرون فقط ===== */
@@ -2048,6 +2397,7 @@ function renderApp(d) {
       </div>
       ${ringsCardHtml(completion)}
       ${contribChartHtml(d.monthlyContributions, completion)}
+      ${forecastHtml(d)}
       ${month.html}
       ${statusMessageHtml(d, month.label)}
       <div class="sf-tiles">${tiles.join('')}</div>
@@ -2113,6 +2463,7 @@ function renderApp(d) {
   initInfoTooltip();
   initSectionBackground();
   document.getElementById('bylawsTriggerBtn').addEventListener('click', openBylaws);
+  try { initForecast_(); } catch (fcErr) { /* الرسم اختياري ولا يكسر الصفحة */ }
   document.getElementById('bankCardTriggerBtn').addEventListener('click', openBankCard);
   document.getElementById('reportTriggerBtn').addEventListener('click', openReport);
   document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => {
