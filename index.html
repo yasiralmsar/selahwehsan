@@ -1510,7 +1510,7 @@ function forecastHtml(d) {
   return `<div class="sf-card reveal fc-card" id="fcCard">
     <div class="sf-row2"><div class="sf-t">مسار الصندوق المتوقع</div><span class="sf-pill awaiting">حتى ${escapeHtml(fcNameY(f.end.key))}</span></div>
     <div class="fc-wrap">${svg}<div class="fc-tip" id="fcTip" hidden></div></div>
-    <div class="fc-legend"><span><i class="l-act"></i>الفعلي</span><span><i class="l-exp"></i>المتوقع</span><span><i class="l-best"></i>بلا حالات</span>${f.expSameAsWorst ? '' : '<span><i class="l-worst"></i>كل الحالات</span>'}</div>
+    <div class="fc-legend"><span><i class="l-act"></i>الرصيد الفعلي</span><span><i class="l-exp"></i>الرصيد المتوقع</span><span><i class="l-best"></i>لو لم تُصرف حالات</span>${f.expSameAsWorst ? '' : '<span><i class="l-worst"></i>لو صُرفت كل الحالات</span>'}</div>
     <div class="fc-lg2"><span><b style="background:#E9A23B"></b>زواج المسعر</span><span><b style="background:#2F8FE0"></b>دية</span><span><b style="background:var(--late)"></b>زواج المطير</span><span><b class="fc-lgok">✓</b>صُرف</span></div>
   </div>`;
 }
