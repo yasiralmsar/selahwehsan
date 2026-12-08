@@ -1365,7 +1365,11 @@ function buildForecast(d) {
   const mutairStart = fcKeyAdd(FC.fiscalStartKey, FC.mutairDelayYears * 12);
 
   // التوقع من نهاية الشهر الجاري
-  const curEndBase = B + Math.max(0, monthly - (C[cur] || 0)) - 0;
+  // الشهر الجاري: يُضاف المتبقي الفعلي على الأعضاء (مجموع ما بقي على كل عضو غير معلّق)،
+  // وإن لم تتوفر تفاصيل الأعضاء نرجع للتقدير (الدخل المتوقع − ما وصل).
+  const hasDetail = members.some(m => m.detail && m.detail.r !== undefined);
+  const owedNow = members.filter(m => m.status !== 'pending').reduce((a, m) => a + Math.max(0, Number(m.detail && m.detail.r) || 0), 0);
+  const curEndBase = B + (hasDetail ? owedNow : Math.max(0, monthly - (C[cur] || 0)));
   const sum = ev => (ev || []).reduce((a, e) => a + e.amount, 0);
   let best = curEndBase, worst = curEndBase - sum(events[cur]), exp = curEndBase - sum(expEvents[cur]);
   const fpts = [{ i: fcKeyDiff(openKey, cur), key: cur, best: best, worst: worst, exp: exp, ev: events[cur] || [], expEv: expEvents[cur] || [] }];
