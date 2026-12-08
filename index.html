@@ -1468,7 +1468,7 @@ function forecastHtml(d) {
     const bx = X(bi);
     fyMarks += `<rect x="${padL}" y="${padT - 6}" width="${(bx - padL).toFixed(1)}" height="${(baseY - padT + 6).toFixed(1)}" class="fc-fy2"/>`
       + `<line x1="${bx.toFixed(1)}" x2="${bx.toFixed(1)}" y1="${padT - 6}" y2="${baseY}" class="fc-fyl"/>`
-      + pill(bx, padT - 24, 'بداية السنة المالية ' + (fy === 1 ? 'الثانية' : fy === 2 ? 'الثالثة' : (fy + 1)) + ' · ' + fcName(startKey) + ' ' + startKey.split('-')[0], 'pfy', 'c');
+      + pill(bx, padT - 24, 'السنة المالية ' + (fy === 1 ? 'الثانية' : fy === 2 ? 'الثالثة' : (fy + 1)), 'pfy', 'c');
   }
   const resY = Y(FC.reserve);
   const lastI = maxI, eb = f.end.best, ee = f.end.exp;
@@ -1489,12 +1489,11 @@ function forecastHtml(d) {
     ${grid}${fyMarks}
     <rect x="${padL}" y="${resY.toFixed(1)}" width="${W - padL - padR}" height="${Math.max(0, baseY - resY).toFixed(1)}" class="fc-resz"/>
     <line x1="${padL}" x2="${W - padR}" y1="${resY.toFixed(1)}" y2="${resY.toFixed(1)}" class="fc-res"/>
-    ${pill(X(maxI * 0.5), Math.min(baseY - 10, resY + 14), 'الحد الأدنى للاحتياطي ' + k1(FC.reserve), 'pres fc-p1', 'c', resY - 14)}
+    ${pill(X(maxI * 0.5), Math.min(baseY - 10, resY + 14), 'الاحتياطي ' + k1(FC.reserve), 'pres fc-p1', 'c', resY - 14)}
     <g class="fc-fore"><path d="${band}" fill="url(#fcBand)"/>
       <path d="${smooth(bestA)}" class="fc-best"/>${f.expSameAsWorst ? '' : `<path d="${smooth(worstA)}" class="fc-worst"/>`}<path d="${smooth(expA)}" class="fc-exp"/>
       ${evs}${ends}
-      ${pill((X(maxI * 0.42)).toFixed(1) * 1, Y(f.fpts[Math.round(f.fpts.length * 0.42)].best) - 16, 'لو لم تُصرف أي حالة', 'pbt', 'c')}
-      ${pill((X(maxI * 0.7)).toFixed(1) * 1, Y(f.fpts[Math.round(f.fpts.length * 0.7)].exp) - 22, 'المتوقع', 'pexp', 'c')}</g>
+      </g>
     <path d="${actArea}" fill="url(#fcActA)" class="fc-acta"/>
     <path d="${smooth(act)}" class="fc-act" pathLength="1" filter="url(#fcGlow)"/>
     <line x1="${nowPt[0].toFixed(1)}" x2="${nowPt[0].toFixed(1)}" y1="${padT - 14}" y2="${baseY}" class="fc-now"/>
@@ -1511,9 +1510,8 @@ function forecastHtml(d) {
   return `<div class="sf-card reveal fc-card" id="fcCard">
     <div class="sf-row2"><div class="sf-t">مسار الصندوق المتوقع</div><span class="sf-pill awaiting">حتى ${escapeHtml(fcNameY(f.end.key))}</span></div>
     <div class="fc-wrap">${svg}<div class="fc-tip" id="fcTip" hidden></div></div>
-    <div class="fc-legend"><span><i class="l-act"></i>الرصيد الفعلي</span><span><i class="l-exp"></i>المتوقع${f.expSameAsWorst ? ' (= الحد الأقصى للحالات)' : ''}</span><span><i class="l-best"></i>لو لم تُصرف أي حالة</span>${f.expSameAsWorst ? '' : '<span><i class="l-worst"></i>لو صُرفت كل الحالات</span>'}</div>
-    <div class="fc-lg2"><span><b style="background:#E9A23B"></b>زواج المسعر</span><span><b style="background:#2F8FE0"></b>دية</span><span><b style="background:var(--late)"></b>زواج المطير</span><span><b class="fc-lgok">✓</b>زواج تم صرفه</span></div>
-    <div class="fc-evkey">مواعيد الحالات تقديرية، وعددها حسب معدل السنوات الماضية في حدود اللائحة.</div>
+    <div class="fc-legend"><span><i class="l-act"></i>الفعلي</span><span><i class="l-exp"></i>المتوقع</span><span><i class="l-best"></i>بلا حالات</span>${f.expSameAsWorst ? '' : '<span><i class="l-worst"></i>كل الحالات</span>'}</div>
+    <div class="fc-lg2"><span><b style="background:#E9A23B"></b>زواج المسعر</span><span><b style="background:#2F8FE0"></b>دية</span><span><b style="background:var(--late)"></b>زواج المطير</span><span><b class="fc-lgok">✓</b>صُرف</span></div>
   </div>`;
 }
 
